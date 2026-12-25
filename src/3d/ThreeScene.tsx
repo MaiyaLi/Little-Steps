@@ -1976,15 +1976,17 @@ export function ThreeScene({
     if (!scene) return;
     const envMistColor =
       townEnvironment === 'forest'
-        ? 0xd5e8db
+        ? 0xc2dac8
         : townEnvironment === 'lake'
-        ? 0xd8eef2
+        ? 0xc7ecfa
         : townEnvironment === 'mountain'
-        ? 0xdfe5f0
+        ? 0xd8e3f5
         : 0xd8edf8;
     (scene.background as THREE.Color).setHex(envMistColor);
     if (scene.fog instanceof THREE.Fog) {
       scene.fog.color.setHex(envMistColor);
+      scene.fog.near = townEnvironment === 'forest' ? 24 : 32;
+      scene.fog.far = townEnvironment === 'forest' ? 76 : townEnvironment === 'mountain' ? 110 : 95;
     }
   }, [townEnvironment]);
 
@@ -2044,13 +2046,33 @@ export function ThreeScene({
       sun.color.setHex(opt.sunColor);
       sun.intensity = opt.sunIntensity;
     } else {
-      hemi.color.setHex(0xf2f8ff);
-      hemi.groundColor.setHex(0x6e9f56);
-      hemi.intensity = 0.95;
-      sun.color.setHex(0xfff8e4);
-      sun.intensity = 1.45;
+      if (townEnvironment === 'forest') {
+        hemi.color.setHex(0xdcf0e2);
+        hemi.groundColor.setHex(0x3b6138);
+        hemi.intensity = 0.88;
+        sun.color.setHex(0xe8f5e6);
+        sun.intensity = 1.22;
+      } else if (townEnvironment === 'lake') {
+        hemi.color.setHex(0xeaf8ff);
+        hemi.groundColor.setHex(0x74a98c);
+        hemi.intensity = 1.0;
+        sun.color.setHex(0xfff9e6);
+        sun.intensity = 1.55;
+      } else if (townEnvironment === 'mountain') {
+        hemi.color.setHex(0xeaf0ff);
+        hemi.groundColor.setHex(0x648072);
+        hemi.intensity = 0.96;
+        sun.color.setHex(0xf3f7ff);
+        sun.intensity = 1.48;
+      } else {
+        hemi.color.setHex(0xf2f8ff);
+        hemi.groundColor.setHex(0x78aa55);
+        hemi.intensity = 0.98;
+        sun.color.setHex(0xfff6dc);
+        sun.intensity = 1.5;
+      }
     }
-  }, [currentLocation, cafeAppearance?.lightingId]);
+  }, [currentLocation, cafeAppearance?.lightingId, townEnvironment]);
 
   // 1. Town Static Terrain & Foliage Layer (rebuilds ONLY on environment or quality change)
   useEffect(() => {

@@ -4,7 +4,7 @@
  */
 
 import React, { useState } from 'react';
-import { GameSettings, Achievement } from '../types/game';
+import { GameSettings, Achievement, TownEnvironmentType } from '../types/game';
 import { ACHIEVEMENTS_LIST } from '../data/achievementsCatalog';
 import {
   Volume2,
@@ -20,6 +20,10 @@ import {
   AlertTriangle,
   Palette,
   Sparkles,
+  Sun,
+  Trees,
+  Waves,
+  Mountain,
 } from 'lucide-react';
 import { DoodleStar, DoodleFlower } from './CuteDoodles';
 import { updateAudioSettings } from '../utils/audio';
@@ -28,22 +32,63 @@ import { GraphicsQualityPreset, normalizeGraphicsQuality } from '../utils/graphi
 interface SettingsViewProps {
   settings: GameSettings;
   townName: string;
+  townEnvironment?: TownEnvironmentType;
   lastSavedAt: string;
   achievements: Record<string, { unlocked: boolean; unlockedAt?: string }>;
   onUpdateSettings: (newSettings: Partial<GameSettings>) => void;
   onRenameTown: (name: string) => void;
+  onChangeEnvironment?: (env: TownEnvironmentType) => void;
   onResetProgress: () => void;
   onOpenCustomizer?: () => void;
   onReplayTutorial?: () => void;
 }
 
+const TOWN_MAPS: Array<{
+  type: TownEnvironmentType;
+  title: string;
+  tagline: string;
+  icon: React.ReactNode;
+  activeBg: string;
+}> = [
+  {
+    type: 'meadow',
+    title: 'Meadow Valley',
+    tagline: 'Wildflowers & sunny pastures',
+    icon: <Sun className="w-4 h-4 text-[#3D7847]" />,
+    activeBg: 'bg-[#EBF7EE] border-[#8EC99F] text-[#245A38]',
+  },
+  {
+    type: 'forest',
+    title: 'Forest Haven',
+    tagline: 'Pine groves & mossy trails',
+    icon: <Trees className="w-4 h-4 text-[#245C3A]" />,
+    activeBg: 'bg-[#E1F0E5] border-[#7DB38C] text-[#1D4A2F]',
+  },
+  {
+    type: 'lake',
+    title: 'Lakeside Retreat',
+    tagline: 'Sparkling water, pier & palms',
+    icon: <Waves className="w-4 h-4 text-[#2B6D88]" />,
+    activeBg: 'bg-[#E5F5FA] border-[#7FC2D9] text-[#205A72]',
+  },
+  {
+    type: 'mountain',
+    title: 'Mountain Village',
+    tagline: 'Snow-capped peaks & spruce',
+    icon: <Mountain className="w-4 h-4 text-[#4E4D7A]" />,
+    activeBg: 'bg-[#ECECF8] border-[#9B99D1] text-[#3E3C6E]',
+  },
+];
+
 export function SettingsView({
   settings,
   townName,
+  townEnvironment = 'meadow',
   lastSavedAt,
   achievements,
   onUpdateSettings,
   onRenameTown,
+  onChangeEnvironment,
   onResetProgress,
   onOpenCustomizer,
   onReplayTutorial,
@@ -100,6 +145,46 @@ export function SettingsView({
           </button>
         </form>
       </div>
+
+      {/* Town Map & Environment Switcher */}
+      {onChangeEnvironment && (
+        <div className="bg-[#FFFFFF] border border-[#EFE4D6] rounded-3xl p-3.5 sm:p-5 shadow-[0_4px_16px_rgba(101,91,89,0.04)]">
+          <h3 className="font-display text-xs font-bold text-[#433835] uppercase tracking-wider mb-1">
+            Town Map & Scenery
+          </h3>
+          <p className="text-xs text-[#7A6B58] mb-3">
+            Switch your town&apos;s surrounding landscape anytime — your buildings and placed items stay right where they are.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {TOWN_MAPS.map((m) => {
+              const isSelected = townEnvironment === m.type;
+              return (
+                <button
+                  key={m.type}
+                  type="button"
+                  onClick={() => onChangeEnvironment(m.type)}
+                  className={`flex items-center gap-3 p-3 rounded-2xl border text-left transition-all active:scale-[0.98] ${
+                    isSelected
+                      ? `${m.activeBg} shadow-xs`
+                      : 'bg-[#FAF4EB] border-[#EAE0D0] text-[#433835] hover:bg-[#F5ECDF]'
+                  }`}
+                >
+                  <div className="w-9 h-9 rounded-xl bg-white/80 border border-black/5 flex items-center justify-center shrink-0">
+                    {m.icon}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs font-bold font-display flex items-center gap-1.5">
+                      <span>{m.title}</span>
+                      {isSelected && <Check className="w-3.5 h-3.5 shrink-0" />}
+                    </div>
+                    <div className="text-[11px] opacity-80 truncate">{m.tagline}</div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Character Style & Dressing Room */}
       <div className="bg-[#FFFFFF] border border-[#EFE4D6] rounded-3xl p-3.5 sm:p-5 shadow-[0_4px_16px_rgba(101,91,89,0.04)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">

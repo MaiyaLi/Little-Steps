@@ -1956,6 +1956,7 @@ export default function App() {
             <SettingsView
               settings={gameState.settings}
               townName={gameState.townName}
+              townEnvironment={gameState.townEnvironment}
               lastSavedAt={gameState.lastSavedAt}
               achievements={gameState.achievements}
               onUpdateSettings={(newSettings) =>
@@ -1965,6 +1966,12 @@ export default function App() {
                 }))
               }
               onRenameTown={handleRenameTown}
+              onChangeEnvironment={(env) =>
+                setGameState((prev) => ({
+                  ...prev,
+                  townEnvironment: env,
+                }))
+              }
               onResetProgress={handleResetProgress}
               onOpenCustomizer={() => setIsCustomizerOpen(true)}
               onReplayTutorial={() => setShowTutorial(true)}
