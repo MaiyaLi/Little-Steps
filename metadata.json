@@ -1,0 +1,6 @@
+{
+  "name": "Little Steps - Cozy 3D Town Simulation & Café",
+  "description": "A cozy 3D town-building and life simulation game where completing small real-life tasks earns Gold to build a peaceful village and customize your signature café.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

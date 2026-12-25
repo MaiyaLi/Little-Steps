@@ -1,0 +1,767 @@
+# LITTLE STEPS — Complete World Transformation and 3D Life Simulation Upgrade
+
+Upgrade the existing **Little Steps** project into a polished, cozy 3D life-simulation and town-building game. Transform the outdoor world into an expansive, charming village and create a detailed, spacious, fully interactive café interior. Combine free third-person exploration with an overhead building mode.
+
+The intended quality is a polished indie life-simulation game: expressive characters, natural environments, detailed furniture, warm lighting, smooth animations, meaningful progression, and an interface designed for phones as well as desktop.
+
+Use the general appeal of cozy village life simulations and charming doughnut café games as inspiration, but create original characters, models, environments, layouts, and visual assets for Little Steps.
+
+## CRITICAL DEVELOPMENT RULES
+
+1. **Upgrade the existing project directly. Never start over or replace the existing application with a new template.**
+2. Inspect the current project structure, dependencies, rendering system, components, game state, save format, and existing functionality before changing anything.
+3. Preserve all existing player progress, Gold, daily quests, unlocked items, purchased decorations, placed furniture, pet progress, café construction state, and other saved data.
+4. Reuse existing working components and systems where practical. Refactor only when necessary.
+5. Do not create a static mockup or a fake playable preview. Implement real game functionality in the existing codebase.
+6. Do not remove working features simply because they are inconvenient to integrate.
+7. Do not introduce unnecessary dependencies or rewrite the application without a clear technical reason.
+8. Make changes incrementally, run the application, inspect the actual result, and fix errors before proceeding.
+9. If a feature cannot be completed, report the actual limitation honestly instead of displaying a nonfunctional button or pretending it works.
+10. Prioritize stability, visual quality, usability, and preservation of existing progress.
+
+# 1. THE NEW LITTLE STEPS EXPERIENCE
+
+The game should feel like a small, peaceful world that grows as the player makes progress in real life.
+
+The player should be able to:
+- Explore a beautiful outdoor town as a third-person character.
+- Switch into an overhead building mode to design the town.
+- Walk into buildings and explore complete 3D interiors.
+- Build and expand a cozy doughnut café.
+- Customize gardens, buildings, furniture, paths, and decorations.
+- Meet villagers who move and behave naturally.
+- Adopt and care for pets after unlocking the feature.
+- Complete small real-life quests to earn Gold.
+- Unlock additional areas, furniture, decorations, and designs over time.
+
+The world must feel cohesive, spacious, welcoming, and alive rather than like a collection of separate menus and disconnected platforms.
+
+## Visual direction
+
+Use a polished cozy 3D style with:
+- Rounded, appealing geometry.
+- Expressive but simple human characters.
+- Soft, natural materials and carefully designed textures.
+- Warm sunlight, gentle shadows, and ambient lighting.
+- Sage green, warm cream, natural wood, muted pink, butter yellow, and other harmonious colors.
+- Detailed but uncluttered environments.
+- Subtle environmental animation.
+- Consistent proportions between characters, furniture, buildings, and plants.
+
+Avoid excessively blocky characters, generic placeholder assets, overly glossy materials, harsh lighting, excessive visual effects, and mismatched art styles.
+
+The game should look attractive without becoming too demanding for mobile devices.
+
+# 2. TWO CAMERA MODES
+
+Implement two distinct camera modes that share the same world and game state.
+
+## A. Third-person exploration
+
+The player controls a character who walks around the town.
+
+Requirements:
+- Smooth character movement with keyboard controls on desktop and a virtual joystick or intuitive touch controls on mobile.
+- A responsive camera that follows the character smoothly.
+- Camera orbit controls with appropriate sensitivity.
+- Sensible camera collision and obstruction handling around buildings and trees.
+- Ground-aware movement that keeps the character on the terrain.
+- Smooth acceleration and deceleration.
+- Proper walking, running if supported, idle, turning, and interaction animations.
+- Contextual interaction prompts near doors, NPCs, benches, and usable objects.
+- A simple interaction button on mobile.
+- Camera framing that keeps the character visible without blocking the scenery.
+
+Suggested desktop controls:
+- WASD or arrow keys: move.
+- Mouse drag: rotate camera.
+- E: interact.
+- Escape: close menus or cancel an action.
+
+Mobile controls should use large, comfortable touch targets without covering too much of the world.
+
+Do not require keyboard input for any essential action on mobile.
+
+## B. Overhead building mode
+
+Provide a dedicated building mode for designing the town.
+
+Requirements:
+- Switch between exploration and building mode using a clear, accessible control.
+- Use a comfortable elevated angled camera with zoom and panning.
+- Display placement grids or subtle ground indicators only when useful.
+- Let the player select, place, rotate, move, and remove owned decorations.
+- Show a live 3D placement preview.
+- Green indicates valid placement; red indicates invalid placement.
+- Prevent placement inside solid objects, on unsuitable terrain, or where important paths and entrances become blocked.
+- Support touch and mouse input.
+- Provide Confirm and Cancel actions.
+- Canceling a move must restore the object's original position and rotation.
+- Moving an owned object must not charge Gold again.
+- Keep the same world, objects, buildings, and saved positions when switching modes.
+
+Do not create a second, disconnected map for building. Both modes must operate on the same world.
+
+When switching modes, preserve the selected area, world state, and any completed construction. If the player has an unconfirmed placement, ask them to confirm or cancel before switching.
+
+# 3. BUILD AN EXPANSIVE, SEAMLESS OUTDOOR WORLD
+
+Replace the appearance of a small, flat platform with a natural, explorable town.
+
+## Terrain and environment
+
+Create a continuous outdoor environment with:
+- Gently rolling hills.
+- Natural grassy areas.
+- Winding paths and small roads.
+- Gardens and flower patches.
+- Trees and bushes of different shapes and sizes.
+- Rocks, mushrooms, and decorative plants.
+- Small bridges and ponds where appropriate.
+- Distant hills and atmospheric scenery.
+- A soft sky and natural lighting.
+- Open areas reserved for future buildings and expansion.
+
+Avoid visible square platform borders, abrupt map edges, floating terrain pieces, repetitive ground tiles, and unnaturally straight paths.
+
+Use a coherent terrain system with clear transitions between grass, paths, garden beds, and building plots.
+
+The world should appear continuous from normal gameplay camera angles. Where the playable area ends, use natural distant scenery or gentle environmental boundaries rather than an obvious wall.
+
+Do not sacrifice usable space just to make the map look large. The player must be able to explore the environment comfortably.
+
+## Town layout
+
+Create a believable starter village containing a small number of carefully placed features:
+- A starting home or welcoming central area.
+- Garden spaces.
+- A few decorative paths.
+- A suitable location for the café plot.
+- Benches and small gathering spots.
+- A few starter trees and plants.
+- Open land for future development.
+
+Do not unlock every building or fill the entire map at the beginning.
+
+Expand the town gradually through the existing progression system. New areas should blend naturally into the terrain rather than appearing as disconnected floating islands.
+
+Keep paths wide enough for characters and visitors to pass each other without overlapping.
+
+## Environmental life
+
+Add subtle ambient animation:
+- Trees and flowers sway gently.
+- Clouds drift slowly.
+- Birds occasionally fly across the sky.
+- Butterflies appear around flower gardens.
+- Leaves or other small environmental details move where appropriate.
+- Lighting and sky colors change gently over time if supported.
+
+Keep these effects subtle, coordinated, and performance-friendly.
+
+# 4. IMPROVE HUMAN CHARACTERS
+
+Characters are essential to making the town feel alive.
+
+Upgrade the existing character models and animations to create cute, expressive, stylized humans.
+
+## Model quality
+
+Improve:
+- Head and body proportions.
+- Faces, eyes, hair, and hairstyles.
+- Clothing silhouettes and colors.
+- Arms, hands, legs, and shoes.
+- Walking and idle animation quality.
+- Overall model consistency.
+
+Avoid mannequin-like characters, visibly disconnected body parts, unnatural limb movement, and foot sliding.
+
+Use a coherent art direction across the player and villagers.
+
+Give villagers limited cosmetic variation in clothing, hair, and color so they do not all look identical. Reuse optimized base models and materials where practical.
+
+## Independent navigation
+
+**Fix the existing issue where multiple characters walk along the same route and stack on top of one another.**
+
+Implement a lightweight navigation and crowd-avoidance system.
+
+Requirements:
+- Give each character individual destinations, movement speeds, and behavioral preferences.
+- Use connected navigation paths, waypoints, or a navigation mesh appropriate to the existing engine.
+- Generate route variations where multiple routes are available.
+- Use separation steering and obstacle avoidance.
+- Prevent characters from occupying the same physical space.
+- Allow characters to slow down, step aside, or briefly wait when passing each other.
+- Prevent characters from walking through buildings, trees, furniture, and solid environmental objects.
+- Avoid abrupt direction changes, jittering, endless circles, and sudden teleportation.
+- Detect unreachable destinations and choose alternatives.
+- Use navigation boundaries to keep characters within accessible areas.
+
+Do not rely only on random destinations. Every destination must be reachable, and the movement system must respect the actual map geometry.
+
+## Natural villager behaviors
+
+Give villagers a simple behavior system with states such as:
+- Walking to a destination.
+- Wandering.
+- Pausing to look around.
+- Sitting on a bench.
+- Chatting with another villager.
+- Visiting the café when it is open.
+- Standing near gardens or other points of interest.
+- Returning to an appropriate idle activity.
+
+Use small, believable interactions instead of constant exaggerated animation.
+
+Prevent multiple characters from trying to use the same chair or occupy the same interaction point simultaneously.
+
+Use proximity and available-seat checks before beginning interactions.
+
+Characters should continue behaving naturally while the player decorates the town, but reduce unnecessary processing for distant or invisible characters.
+
+# 5. CREATE A FULLY MODELED, EXPANDABLE CAFÉ
+
+The café should be one of the main attractions of Little Steps.
+
+Its interior should be significantly more detailed and spacious than a simple room with a counter and a few chairs.
+
+Keep the café locked until its existing construction requirements are satisfied.
+
+## Café construction lifecycle
+
+Use one authoritative café construction state, compatible with existing saved data:
+
+- `unbuilt`
+- `planning`
+- `building`
+- `built`
+
+Before construction:
+- The player sees an empty plot or a small construction site.
+- The player can select an available café design and plan its placement.
+- The player cannot enter a café interior that does not yet exist.
+- The café cannot accept customers.
+- The café interior decoration controls remain unavailable.
+
+During planning:
+- Display the actual 3D exterior model.
+- Allow moving and rotating the building.
+- Show valid and invalid placement states.
+- Keep the entrance accessible.
+- Let the player confirm or cancel.
+- Do not deduct Gold before the player confirms the construction purchase.
+- Deduct the required Gold exactly once.
+
+During construction:
+- Show a brief construction animation or staged building process.
+- Persist construction progress so refreshing the application does not restart or duplicate the process.
+- Prevent premature entry.
+
+After construction:
+- Unlock the entrance and actual interior.
+- Enable café management and decoration.
+- Allow customers to visit when the café is open.
+- Persist the building design, location, rotation, upgrades, and inventory.
+
+Every access route must enforce the same construction state. Hiding a button alone is insufficient.
+
+## Exterior design
+
+Create a recognizable, inviting doughnut café with original design details:
+- Rounded rooflines or charming architectural accents.
+- A welcoming entrance.
+- Large windows.
+- A readable signboard.
+- Awnings or canopies.
+- Planters and outdoor decorations.
+- Warm interior light visible through windows.
+- A clear customer entrance and exit.
+
+The exterior and interior must align correctly. Rotating the building must rotate its entrance, windows, exterior decorations, and interior orientation consistently.
+
+Do not simply place an unrelated interior behind the exterior model.
+
+## Spacious interior layout
+
+Create a proper interior scene with separate functional areas:
+
+1. **Entrance and welcome area** — a clear entryway with enough room for customers.
+2. **Ordering counter** — a counter where customers approach and place orders.
+3. **Doughnut display** — a visually appealing display case with colorful doughnuts and pastries.
+4. **Preparation area** — a compact kitchen or preparation space behind the counter.
+5. **Dining area** — multiple tables and chairs with comfortable walking space.
+6. **Window seating** — cozy seats near windows.
+7. **Decorative area** — plants, wall art, lamps, shelving, and small accessories.
+8. **Storage or service area** — space for café supplies and functional upgrades.
+
+The café should feel larger and more detailed as it is upgraded. Avoid filling every empty space with furniture.
+
+## Café customer behavior
+
+Implement an actual customer state machine.
+
+Customers should:
+- Spawn or arrive at a reasonable distance from the café entrance.
+- Walk toward the entrance.
+- Enter through the correct door.
+- Approach the counter.
+- Place an order.
+- Wait naturally when the counter is busy.
+- Find an available seat when appropriate.
+- Sit and perform an eating or drinking animation.
+- Leave through an accessible exit.
+
+Requirements:
+- Use the same navigation and collision-avoidance principles as outdoor villagers.
+- Avoid overlapping, walking through tables, and stacking near the counter.
+- Reserve seats so two customers cannot occupy the same chair.
+- Match the number of active customers to available seating and upgrade capacity.
+- Use gradual arrivals instead of spawning many customers simultaneously.
+- Stop new arrivals immediately when the café closes.
+- Let existing customers finish or leave gracefully when closing.
+- Do not allow customers into an unbuilt or closed café.
+
+Use a simple, functional ordering and customer flow system. Do not implement fake customers that merely stand still to make the café appear populated.
+
+## Café management
+
+Include a compact management interface with:
+- Open/close control.
+- Current customer count.
+- Seating capacity.
+- Available upgrades.
+- Café progress.
+
+Do not overload the screen with business statistics.
+
+If sales or café income are not yet supported by the existing game economy, do not invent automatic income that conflicts with current Gold rewards. Add economy features only when they can be implemented coherently and safely.
+
+# 6. EXPAND THE CAFÉ UPGRADES
+
+Implement at least eight meaningful exterior upgrade phases and eight meaningful interior upgrade phases, if compatible with the existing upgrade system.
+
+Every upgrade must visibly change actual 3D models, furniture, room layout, or functional capacity.
+
+Possible exterior progression:
+1. Small starter café.
+2. Improved sign and entrance.
+3. Additional planters and outdoor decoration.
+4. Awning and outdoor seating.
+5. Improved windows and façade.
+6. More detailed roof and architectural accents.
+7. Expanded exterior seating and landscaping.
+8. A larger, more elaborate café exterior.
+
+Possible interior progression:
+1. Basic counter and a few seats.
+2. Improved counter and doughnut display.
+3. Additional tables and chairs.
+4. Better lighting and window seating.
+5. Expanded display and shelving.
+6. Improved preparation area.
+7. Additional dining space and decorative furniture.
+8. A larger, fully decorated cozy café interior.
+
+Treat these as separate upgrade tracks when appropriate.
+
+Requirements:
+- Display each upgrade's price and effect before purchase.
+- Deduct Gold only after confirmation and only once.
+- Persist upgrade levels.
+- Update actual models and capacity.
+- Prevent duplicate purchases from double taps or refreshes.
+- Ensure upgraded layouts retain clear walking routes.
+- Do not display the café's interior upgrade options before the café is built.
+
+# 7. BUILDING AND FURNITURE CUSTOMIZATION
+
+Improve the existing Build system without removing previously purchased items.
+
+## Shop layout
+
+Use a clean, compact interface with categories:
+- Outdoor.
+- Buildings.
+- Café Exterior.
+- Café Interior.
+- Pet Home, once unlocked.
+
+Separate **Shop** and **My Items**.
+
+Each item card should show:
+- Its actual 3D model preview or a matching rendered image.
+- Item name.
+- Gold price.
+- Ownership or unlock status.
+- A clear action.
+
+Do not use generic emojis or unrelated images as decoration previews.
+
+If the models are generated procedurally, create a lightweight preview renderer using the same model configurations as the actual world. The preview should match the object that gets placed.
+
+## Item selection
+
+Selecting an item should open a compact detail view with:
+- A larger preview.
+- Name and price.
+- A short description where useful.
+- Buy, Place, or Move actions as appropriate.
+- A clear Close button.
+
+Buying and placement must remain separate operations where required by the existing economy.
+
+## Placement
+
+- Display a live 3D preview in the actual world.
+- Allow repositioning and rotation.
+- Show green for valid placement and red for invalid placement.
+- Validate object footprints and collisions.
+- Prevent blocking building entrances and essential routes.
+- Support touch and mouse controls.
+- Confirm or cancel.
+- Restore the original location if moving an existing item is canceled.
+- Never charge Gold again for moving an owned decoration.
+
+## Furniture collection
+
+Expand the collection with distinct models.
+
+Outdoor:
+- Trees, flowers, shrubs, flower pots, and garden beds.
+- Benches, picnic tables, chairs, swings, and umbrellas.
+- Fences, lanterns, signboards, birdhouses, fountains, and stepping stones.
+- Small bridges, decorative rocks, and garden accessories.
+
+Café exterior:
+- Planters, outdoor tables, chairs, umbrellas, signs, menu boards, and window boxes.
+
+Café interior:
+- Counters, display cases, tables, chairs, shelves, lamps, rugs, plants, wall art, and decorative accessories.
+
+Pet home:
+- Beds, bowls, toys, scratching posts, blankets, tunnels, and pet accessories.
+
+Do not use the same generic box or cylinder with different names as a substitute for distinct furniture models.
+
+# 8. PROGRESSION AND DAY-BASED UNLOCKS
+
+Preserve the existing real-life quest and Gold reward systems.
+
+Players earn Gold by completing simple, self-reported tasks. Gold can be spent on buildings, furniture, decorations, and upgrades.
+
+## Gradual decoration unlocks
+
+Introduce additional collections based on distinct calendar days played.
+
+Suggested milestones:
+- Day 1: Starter furniture and simple plants.
+- Day 2: More flowers, pots, and rocks.
+- Day 3: Additional outdoor furniture and lanterns.
+- Day 5: Fences, picnic furniture, and birdhouses.
+- Day 7: Special garden decorations and new furniture designs.
+- Day 10: Additional themed collections.
+- Day 14: Rare cosmetic decorations.
+- Day 21 and later: Further cosmetic collections and special designs.
+
+Adjust milestones to fit the existing progression system.
+
+Rules:
+- Count distinct local calendar days, not app launches.
+- Opening the game repeatedly on the same day must not increase the count.
+- Persist the first-play date, last-counted date, and unlocked collection IDs.
+- Reopening the game must not reset progress.
+- Missed days must not remove unlocked content or reset progression.
+- Do not make items expire.
+- Unlocking a decoration and purchasing it with Gold are separate operations.
+- Show friendly, dismissible unlock notifications.
+- Let the player preview upcoming collections and their requirements.
+
+Do not introduce streak penalties or guilt-based notifications.
+
+## Existing quests and pets
+
+Preserve all working quest and pet systems.
+
+- Maintain roughly three simple daily real-life quests.
+- Prevent duplicate rewards for the same completion.
+- Use the player's local calendar date for daily resets.
+- Preserve completed tasks and reward claims across refreshes.
+- Keep pet care optional and friendly.
+- Petting must not provide unlimited Gold or Care XP.
+- Daily pet-care rewards must not be repeatedly claimable.
+- Never make pets sick, disappear, or lose progress because a player misses a day.
+
+Do not unlock pets, the café interior, or future town areas prematurely.
+
+# 9. CREATE A REAL INTERIOR SCENE SYSTEM
+
+Implement reusable interior scenes so the café is not the only possible building interior in the future.
+
+When the player interacts with a valid entrance:
+- Transition smoothly from the outdoor scene into the interior scene.
+- Preserve the outdoor world state.
+- Place the player at the correct interior entrance.
+- Use a camera suitable for the interior's dimensions.
+- Keep the player from clipping through walls or furniture.
+- Support interactions with usable interior objects.
+- Provide an obvious Exit button or exit interaction.
+- Return the player to the correct outdoor entrance when leaving.
+
+Interior and exterior state must remain consistent.
+
+For the café specifically:
+- Use real interior geometry, walls, floor, windows, ceiling or roof handling, doors, furniture, and lighting.
+- Ensure the interior is actually accessible and navigable.
+- Avoid an empty room hidden behind a detailed exterior.
+- Do not use a static image as the interior.
+- Do not show interior furniture from an inconsistent orientation when the exterior rotates.
+
+Optimize scene transitions so they do not reset player progress or unnecessarily reload the entire application.
+
+# 10. MOBILE-FIRST RESPONSIVE DESIGN
+
+The game must work properly in portrait and landscape modes, not merely shrink a desktop layout.
+
+## Portrait
+
+- Keep a compact top bar for Gold, progress, and settings.
+- Use a simple bottom navigation bar for Town, Today, Build, and Pet when unlocked.
+- Keep the 3D world visible.
+- Display building and decoration panels as compact bottom sheets or appropriately sized overlays.
+- Use two-column item grids where space permits.
+- Make important actions reachable with one hand.
+- Keep text readable and buttons easy to tap.
+
+## Landscape
+
+- Use the wider screen for a side panel and a larger world viewport.
+- Keep the world visible beside the Build or café management panel.
+- Avoid oversized navigation and excessive vertical cards.
+- Keep selected item previews and placement controls visible.
+- Adapt the layout when the device rotates.
+
+## Responsive behavior
+
+- Recalculate camera aspect ratio and viewport dimensions after resizing.
+- Preserve the current scene, player position, selected object, and game state during rotation.
+- Prevent accidental state resets or page reloads.
+- Respect safe areas around notches and system navigation.
+- Prevent horizontal overflow, clipped buttons, hidden content, and overlapping controls.
+- Avoid hover-only functionality.
+- Support touch, mouse, and keyboard as appropriate.
+- Use dynamic layouts rather than hard-coded desktop dimensions.
+- Ensure menus remain scrollable when their content exceeds the available height.
+
+# 11. IMPROVE GRAPHICS AND PERFORMANCE
+
+Use the current rendering stack if it can support the required quality. If the project already uses Three.js, React Three Fiber, or Drei, extend the existing implementation rather than creating a competing renderer.
+
+If a major rendering change is truly necessary, first inspect the project and preserve its current components and state systems.
+
+## Rendering quality
+
+- Improve model geometry, normals, materials, lighting, and shadows.
+- Use consistent scales and pivots.
+- Keep furniture grounded and avoid visible intersections.
+- Use suitable camera near and far planes.
+- Handle resize events correctly.
+- Use smooth but restrained animation.
+- Optimize repeated assets using shared geometries and materials where possible.
+- Avoid creating new heavy models or materials every frame.
+- Dispose of resources properly when objects are removed.
+- Avoid unnecessary scene recreation when switching UI panels.
+
+## Performance
+
+- Prioritize stable frame rates on mid-range phones.
+- Use efficient lighting and shadow settings.
+- Limit expensive real-time shadows on mobile.
+- Use level-of-detail or simpler models for distant objects when useful.
+- Reduce the update frequency for distant NPCs.
+- Avoid excessive particles, reflections, and post-processing.
+- Avoid rendering multiple copies of the entire world just to display item previews.
+- Load nonessential assets progressively when possible.
+- Handle WebGL or rendering failures gracefully.
+
+A visually impressive game that stutters or becomes unusable on phones is not a successful result.
+
+# 12. CLEAN AND COHESIVE USER INTERFACE
+
+Redesign the interface to match the new 3D world.
+
+The interface should be minimal, warm, and easy to understand.
+
+Main navigation:
+- Town.
+- Today.
+- Build.
+- Pet, when unlocked.
+
+Keep settings, help, and secondary options inside a small menu.
+
+Use:
+- Rounded panels.
+- Soft shadows.
+- Restrained pastel colors.
+- Clear icons and labels.
+- Short animations.
+- Readable text.
+- Consistent spacing.
+- Compact notifications with working dismissal controls.
+
+The world should occupy most of the screen whenever possible.
+
+Avoid:
+- Too many simultaneous panels.
+- Excessive gradients and borders.
+- Giant cards.
+- Overlapping navigation.
+- Repeated information.
+- Unnecessary popups.
+- Long tutorials that block gameplay.
+
+Keep tutorials optional and contextual. Explain newly unlocked features briefly and let players skip or replay them from help.
+
+# 13. SAVE DATA AND BACKWARD COMPATIBILITY
+
+This is a critical requirement.
+
+Before changing the data model:
+1. Inspect the current save structure.
+2. Identify all existing fields and their meanings.
+3. Create a safe migration strategy for any new fields.
+4. Preserve all current progress.
+5. Test loading old saves as well as creating new saves.
+
+Requirements:
+- Never clear localStorage to make the new version work.
+- Never replace a valid save with default values simply because a new field is missing.
+- Add new fields with safe defaults.
+- Preserve unknown or unrelated save fields where practical.
+- Avoid duplicate reward claims after refreshes.
+- Persist buildings, furniture ownership, placement, rotation, upgrades, unlocks, player position, and progression.
+- Use stable IDs for items and objects rather than relying on array positions.
+- Validate loaded data and recover safely from malformed optional fields.
+- Do not introduce cloud synchronization or account requirements unless already implemented.
+- Do not claim saves are synced between devices unless actual synchronization exists.
+
+If a save migration fails, preserve the original data and report the problem rather than silently overwriting it.
+
+# 14. IMPLEMENTATION ORDER
+
+Work incrementally in this order.
+
+**Phase 1 — Inspect and stabilize**
+- Inspect the existing architecture and current game state.
+- Identify the existing renderer and scene management.
+- Identify existing navigation, furniture placement, save systems, café state, pet system, and quests.
+- Fix critical runtime errors before adding more features.
+
+**Phase 2 — Outdoor world**
+- Improve the existing terrain and town layout.
+- Improve the player character and third-person camera.
+- Implement reliable movement and collision.
+- Fix NPC pathfinding and crowd separation.
+- Add natural environmental details.
+
+**Phase 3 — Building mode**
+- Implement the overhead camera mode.
+- Improve the Build interface.
+- Add accurate 3D item previews.
+- Improve placement validation and cancellation.
+- Preserve the existing item inventory and Gold economy.
+
+**Phase 4 — Café**
+- Implement the full exterior and construction process.
+- Build a complete navigable interior.
+- Add entrance and exit transitions.
+- Add customers, counter behavior, seating, and open/close logic.
+- Implement visible exterior and interior upgrade phases.
+
+**Phase 5 — Progression**
+- Expand the furniture collection.
+- Add distinct-day decoration unlocks.
+- Preserve existing quests, rewards, and pet systems.
+- Ensure all progression is persistent.
+
+**Phase 6 — Mobile polish**
+- Fix portrait and landscape layouts.
+- Optimize rendering and asset loading.
+- Test all controls on narrow and wide screens.
+- Remove layout overflow and clipping.
+
+After each phase, run the application and verify that previously working features still function.
+
+# 15. REQUIRED TESTING
+
+Do not finish after writing code. Run the actual application and test the result.
+
+Verify the following:
+
+### World and movement
+- The outdoor world has natural terrain and no obvious square platform edges.
+- The player can move around the town.
+- The camera follows smoothly.
+- Characters use varied routes and do not stack.
+- Characters avoid obstacles and each other.
+- Characters can use benches and other supported interaction points.
+- Performance remains acceptable with several characters active.
+
+### Building mode
+- Switching camera modes preserves the same world state.
+- Furniture previews appear in the actual 3D world.
+- Placement validation works.
+- Confirm and Cancel work.
+- Moving owned items does not charge Gold.
+- Shop previews match the actual placed models.
+
+### Café
+- An unbuilt café cannot be entered.
+- Construction deducts Gold exactly once.
+- The café exterior and interior align correctly.
+- The player can enter and exit.
+- The interior has functional walking space.
+- Customers enter through the door, order, use seats, and leave.
+- Customers do not stack or walk through furniture.
+- Closing the café prevents new arrivals.
+- Upgrade purchases visibly change the café and preserve their state.
+
+### Progression
+- Existing Gold and rewards remain intact.
+- Daily tasks do not grant duplicate rewards.
+- Day-based unlocks count distinct days correctly.
+- Missing a day does not remove progress.
+- Purchased decorations and upgrades remain saved.
+
+### Mobile
+- Portrait mode fits the screen.
+- Landscape mode fits the screen.
+- Rotating the device does not reload the game or reset state.
+- The 3D canvas resizes correctly.
+- No essential buttons are clipped or inaccessible.
+- Touch controls work without keyboard input.
+- Menus do not obscure the entire playable world unnecessarily.
+
+### Stability
+- No new console errors.
+- No broken imports or missing dependencies.
+- No blank 3D scenes.
+- No nonfunctional placeholder buttons.
+- No accidental save resets.
+- No significant performance regressions.
+
+# FINAL GOAL
+
+Transform Little Steps into a polished, original cozy 3D life-simulation game with two complementary experiences:
+
+**Outside:** An expansive, natural, lively village that players explore in third-person and customize using overhead building mode.
+
+**Inside:** A spacious, beautifully detailed doughnut café with a welcoming entrance, functional customer flow, interactive furniture, meaningful upgrades, and its own cozy atmosphere.
+
+Both experiences must share the same world, progression, inventory, and save data.
+
+Keep the heart of Little Steps intact: small real-life accomplishments gradually build a world that feels personal, peaceful, and rewarding.
+
+**Start by inspecting the existing project and implementing the first phase directly. Continue through the remaining phases as far as the environment allows, testing each major change. Prioritize working functionality, saved-data preservation, visual consistency, and mobile performance over superficial additions.**

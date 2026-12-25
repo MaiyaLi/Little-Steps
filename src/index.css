@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Fredoka', 'Quicksand', system-ui, -apple-system, sans-serif;
+    --font-pixel: 'Silkscreen', monospace;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+    /* Pastel Palette Variables */
+    --pastel-cream: #FFF9F0;
+    --pastel-pink: #F7DDE5;
+    --pastel-peach: #FFE4D1;
+    --pastel-lavender: #E8E0F7;
+    --pastel-blue: #DDECF9;
+    --pastel-mint: #DDF0E3;
+    --pastel-yellow: #FFF0BD;
+    --pastel-sage: #E7EBDD;
+    
+    --text-primary: #433835;
+    --text-body: #655B59;
+    --text-muted: #8F817E;
+    --border-soft: #EFE4D6;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #FFF9F0;
+    color: #655B59;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-pixel {
+  font-family: 'Fredoka', var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* Soft Cozy Pastel Card & Button Styling */
+.pastel-card {
+  background-color: #FFFFFF;
+  border: 1.5px solid #EFE4D6;
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 16px -2px rgba(101, 91, 89, 0.05), 0 2px 6px -1px rgba(101, 91, 89, 0.03);
+}
+
+.pastel-card-warm {
+  background-color: #FAF4EB;
+  border: 1.5px solid #EAE0D0;
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 16px -2px rgba(101, 91, 89, 0.04);
+}
+
+.pastel-btn {
+  border-radius: 0.875rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  transition: all 0.15s ease-out;
+}
+
+.pastel-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* Soft shadow substitutes for retro cards */
+.pixel-box {
+  background-color: #FFFFFF;
+  border: 1.5px solid #EAE0D0;
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 14px 0 rgba(101, 91, 89, 0.06);
+}
+
+.pixel-btn {
+  border-radius: 0.875rem;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.pixel-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+}
+
+.pixel-card {
+  border: 1.5px solid #EFE4D6;
+  border-radius: 1.25rem;
+  box-shadow: 0 3px 12px 0 rgba(101, 91, 89, 0.04);
+}
+
+.pixel-crisp {
+  image-rendering: auto;
+}
+
+/* Custom Soft Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F7EFE4;
+}
+::-webkit-scrollbar-thumb {
+  background: #E0D3C1;
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #CCAFA0;
+}
+
+@keyframes gentleBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+.animate-gentle-bounce {
+  animation: gentleBounce 2.5s ease-in-out infinite;
+}
+
+@keyframes coinSparkle {
+  0% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.12) rotate(4deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.animate-coin-pop {
+  animation: coinSparkle 0.4s ease-out;
+}
+
+/* Mobile landscape and portrait specific responsiveness */
+@media (orientation: landscape) and (max-height: 520px) {
+  main {
+    padding-bottom: 3.5rem !important;
+  }
+}
+
+@media (orientation: portrait) {
+  main {
+    padding-bottom: 4.5rem;
+  }
+}
+
+/* Device Safe Area Utilities */
+.safe-area-pt {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+.safe-area-pb {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+.safe-area-pl {
+  padding-left: max(0.5rem, env(safe-area-inset-left));
+}
+.safe-area-pr {
+  padding-right: max(0.5rem, env(safe-area-inset-right));
+}
+
