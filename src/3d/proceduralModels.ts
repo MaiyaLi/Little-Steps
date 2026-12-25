@@ -813,15 +813,21 @@ export function createPlayerAvatar(
       );
       bib.position.set(0, 0.48, 0);
       group.add(bib);
-      // Continuous front-to-back shoulder strap arches
-      for (const sx of [-0.09, 0.09]) {
-        const strapArch = new THREE.Mesh(
-          new THREE.TorusGeometry(0.132, 0.018, 10, 24, Math.PI),
-          bottomMat
-        );
-        strapArch.position.set(sx, 0.525, 0);
-        strapArch.rotation.y = Math.PI / 2;
-        group.add(strapArch);
+      // Continuous front-to-back TubeGeometry straps hugging outside torso down to back waistband
+      const sxAbs = isMasculine ? 0.105 : 0.085;
+      const zShoulderOutside = Math.sqrt(Math.max(0.01, torsoRadiusTop * torsoRadiusTop - sxAbs * sxAbs)) + 0.022;
+      const zWaistOutside = Math.sqrt(Math.max(0.01, torsoRadiusWaist * torsoRadiusWaist - sxAbs * sxAbs)) + 0.018;
+      const topY = isMasculine ? 0.695 : 0.66;
+      for (const sx of [-sxAbs, sxAbs]) {
+        const strapCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(sx, 0.50, zWaistOutside),
+          new THREE.Vector3(sx, 0.59, zShoulderOutside),
+          new THREE.Vector3(sx, topY + 0.018, 0),
+          new THREE.Vector3(sx, 0.59, -zShoulderOutside),
+          new THREE.Vector3(sx, 0.405, -zWaistOutside),
+        ]);
+        const strapMesh = new THREE.Mesh(new THREE.TubeGeometry(strapCurve, 24, 0.016, 8, false), bottomMat);
+        group.add(strapMesh);
       }
       const pinL = new THREE.Mesh(new THREE.SphereGeometry(0.015, 10, 10), materials.brassGold);
       pinL.position.set(-0.085, 0.54, chestZ + 0.012);
@@ -848,36 +854,33 @@ export function createPlayerAvatar(
       whiteCollar.rotation.x = Math.PI / 2;
       group.add(whiteCollar);
     } else if (topStyle === 'turtleneck') {
-      const neckRoll = createSmoothCapsuleMesh(0.082, 0.12, topMat);
-      neckRoll.position.set(0, 0.68, 0);
-      group.add(neckRoll);
+      if (!hasScarf) {
+        const neckRoll = createSmoothCapsuleMesh(0.082, 0.12, topMat);
+        neckRoll.position.set(0, 0.68, 0);
+        group.add(neckRoll);
+      }
     } else if (topStyle === 'polo') {
-      const poloCollar = new THREE.Mesh(new THREE.TorusGeometry(0.122, 0.022, 10, 20), topMat);
-      poloCollar.position.set(0, 0.65, 0);
-      poloCollar.rotation.x = Math.PI / 2;
-      group.add(poloCollar);
+      if (!hasScarf) {
+        const poloCollar = new THREE.Mesh(new THREE.TorusGeometry(0.122, 0.022, 10, 20), topMat);
+        poloCollar.position.set(0, 0.65, 0);
+        poloCollar.rotation.x = Math.PI / 2;
+        group.add(poloCollar);
+      }
     } else if (topStyle === 'oversized') {
       const dropL = createSmoothCapsuleMesh(0.066, 0.14, topMat);
-      dropL.position.set(-armSpan, 0.54, 0.02);
-      dropL.rotation.z = -0.25;
+      dropL.position.set(-armSpan, armY - 0.04, 0.02);
+      dropL.rotation.z = -0.22;
       group.add(dropL);
       const dropR = createSmoothCapsuleMesh(0.066, 0.14, topMat);
-      dropR.position.set(armSpan, 0.54, 0.02);
-      dropR.rotation.z = 0.25;
+      dropR.position.set(armSpan, armY - 0.04, 0.02);
+      dropR.rotation.z = 0.22;
       group.add(dropR);
       const hem = new THREE.Mesh(new THREE.TorusGeometry(torsoRadiusWaist * 1.08, 0.022, 10, 24), topMat);
       hem.position.set(0, 0.39, 0);
       hem.rotation.x = Math.PI / 2;
       group.add(hem);
     } else if (topStyle === 'long_sleeve') {
-      const cuffL = new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.011, 10, 20), topMat);
-      cuffL.position.set(-armSpan - 0.02, 0.38, 0.02);
-      cuffL.rotation.x = Math.PI / 2;
-      group.add(cuffL);
-      const cuffR = new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.011, 10, 20), topMat);
-      cuffR.position.set(armSpan + 0.02, 0.38, 0.02);
-      cuffR.rotation.x = Math.PI / 2;
-      group.add(cuffR);
+      // Cuffs are attached inside armLPivot/armRPivot below so they follow arm motion seamlessly
     } else if (topStyle === 'cropped_jacket') {
       const lapelL = createSmoothCapsuleMesh(0.024, 0.14, materials.woodDark);
       lapelL.position.set(-0.065, 0.55, chestZ);
@@ -912,14 +915,16 @@ export function createPlayerAvatar(
       flareR.position.set(hipSpanForBottom(isMasculine), 0.14, 0);
       group.add(flareR);
     } else if (custom.bottomStyle === 'jeans') {
-      const cuffL = new THREE.Mesh(new THREE.TorusGeometry(0.054, 0.012, 10, 20), materials.fabricCream);
-      cuffL.position.set(-hipSpanForBottom(isMasculine), 0.11, 0);
-      cuffL.rotation.x = Math.PI / 2;
-      group.add(cuffL);
-      const cuffR = new THREE.Mesh(new THREE.TorusGeometry(0.054, 0.012, 10, 20), materials.fabricCream);
-      cuffR.position.set(hipSpanForBottom(isMasculine), 0.11, 0);
-      cuffR.rotation.x = Math.PI / 2;
-      group.add(cuffR);
+      if (custom.shoeStyle !== 'boots' && custom.shoeStyle !== 'rain_boots') {
+        const cuffL = new THREE.Mesh(new THREE.TorusGeometry(0.054, 0.012, 10, 20), materials.fabricCream);
+        cuffL.position.set(-hipSpanForBottom(isMasculine), 0.11, 0);
+        cuffL.rotation.x = Math.PI / 2;
+        group.add(cuffL);
+        const cuffR = new THREE.Mesh(new THREE.TorusGeometry(0.054, 0.012, 10, 20), materials.fabricCream);
+        cuffR.position.set(hipSpanForBottom(isMasculine), 0.11, 0);
+        cuffR.rotation.x = Math.PI / 2;
+        group.add(cuffR);
+      }
     } else if (custom.bottomStyle === 'cargo_pants') {
       const p1 = createSmoothCapsuleMesh(0.025, 0.07, bottomMat);
       p1.position.set(-(hipSpanForBottom(isMasculine) + 0.055), 0.24, 0);
@@ -943,11 +948,20 @@ export function createPlayerAvatar(
       );
       bib.position.set(0, 0.48, 0);
       group.add(bib);
-      for (const sx of [-0.09, 0.09]) {
-        const strapArch = new THREE.Mesh(new THREE.TorusGeometry(0.132, 0.018, 10, 24, Math.PI), bottomMat);
-        strapArch.position.set(sx, 0.525, 0);
-        strapArch.rotation.y = Math.PI / 2;
-        group.add(strapArch);
+      const sxAbs = isMasculine ? 0.105 : 0.085;
+      const zShoulderOutside = Math.sqrt(Math.max(0.01, torsoRadiusTop * torsoRadiusTop - sxAbs * sxAbs)) + 0.022;
+      const zWaistOutside = Math.sqrt(Math.max(0.01, torsoRadiusWaist * torsoRadiusWaist - sxAbs * sxAbs)) + 0.018;
+      const topY = isMasculine ? 0.695 : 0.66;
+      for (const sx of [-sxAbs, sxAbs]) {
+        const strapCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(sx, 0.50, zWaistOutside),
+          new THREE.Vector3(sx, 0.59, zShoulderOutside),
+          new THREE.Vector3(sx, topY + 0.018, 0),
+          new THREE.Vector3(sx, 0.59, -zShoulderOutside),
+          new THREE.Vector3(sx, 0.405, -zWaistOutside),
+        ]);
+        const strapMesh = new THREE.Mesh(new THREE.TubeGeometry(strapCurve, 24, 0.016, 8, false), bottomMat);
+        group.add(strapMesh);
       }
     }
   }
@@ -1063,40 +1077,54 @@ export function createPlayerAvatar(
   hairCap.scale.set(1.04, 0.98, 1.03);
   headPivot.add(hairCap);
 
+  const hasEarmuffs = custom.accessory === 'earmuffs';
+  const sideStrandX = hasEarmuffs ? 0.215 : 0.245;
+  const sideStrandZ = hasEarmuffs ? 0.095 : 0.035;
+  const bangOffsetY = hasHeadCovering ? -0.025 : 0;
+
   if (hairStyle === 'short_tidy') {
     const b1 = new THREE.Mesh(new THREE.SphereGeometry(0.092, 16, 14), hairMat);
-    b1.position.set(-0.08, 0.17, 0.18);
-    b1.scale.set(1.1, 0.85, 0.9);
+    b1.position.set(-0.08, 0.17 + bangOffsetY, 0.175);
+    b1.scale.set(1.1, 0.85, 0.82);
     headPivot.add(b1);
     const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 14), hairMat);
-    b2.position.set(0.05, 0.17, 0.19);
-    b2.scale.set(1.1, 0.85, 0.9);
+    b2.position.set(0.05, 0.17 + bangOffsetY, 0.185);
+    b2.scale.set(1.1, 0.85, 0.82);
     headPivot.add(b2);
   } else if (hairStyle === 'bob_cut') {
     const strandL = createSmoothCapsuleMesh(0.052, 0.24, hairMat);
-    strandL.position.set(-0.245, -0.02, 0.035);
+    strandL.position.set(-sideStrandX, -0.02, sideStrandZ);
     strandL.rotation.z = -0.10;
     headPivot.add(strandL);
     const strandR = createSmoothCapsuleMesh(0.052, 0.24, hairMat);
-    strandR.position.set(0.245, -0.02, 0.035);
+    strandR.position.set(sideStrandX, -0.02, sideStrandZ);
     strandR.rotation.z = 0.10;
     headPivot.add(strandR);
     const bangs = new THREE.Mesh(new THREE.SphereGeometry(0.105, 18, 14), hairMat);
-    bangs.position.set(0.02, 0.17, 0.17);
-    bangs.scale.set(1.38, 0.72, 0.85);
+    bangs.position.set(0.02, 0.17 + bangOffsetY, 0.165);
+    bangs.scale.set(1.38, 0.72, 0.8);
     headPivot.add(bangs);
   } else if (hairStyle === 'curly_soft') {
-    const curlOffsets = [
-      [-0.14, 0.18, 0.14],
-      [0.14, 0.18, 0.14],
-      [0, 0.22, 0.12],
-      [-0.22, 0.06, 0.04],
-      [0.22, 0.06, 0.04],
-      [-0.15, 0.12, -0.18],
-      [0.15, 0.12, -0.18],
-    ];
+    const curlOffsets = hasHeadCovering
+      ? [
+          [-0.15, 0.12, 0.14],
+          [0.15, 0.12, 0.14],
+          [-0.22, 0.04, 0.05],
+          [0.22, 0.04, 0.05],
+          [-0.15, 0.08, -0.17],
+          [0.15, 0.08, -0.17],
+        ]
+      : [
+          [-0.14, 0.18, 0.14],
+          [0.14, 0.18, 0.14],
+          [0, 0.22, 0.12],
+          [-0.22, 0.06, 0.04],
+          [0.22, 0.06, 0.04],
+          [-0.15, 0.12, -0.18],
+          [0.15, 0.12, -0.18],
+        ];
     curlOffsets.forEach(([cx, cy, cz]) => {
-      const curl = new THREE.Mesh(new THREE.SphereGeometry(0.092, 16, 14), hairMat);
+      const curl = new THREE.Mesh(new THREE.SphereGeometry(hasHeadCovering ? 0.072 : 0.092, 16, 14), hairMat);
       curl.position.set(cx, cy, cz);
       headPivot.add(curl);
     });
@@ -1106,11 +1134,11 @@ export function createPlayerAvatar(
     longBack.rotation.x = 0.15;
     headPivot.add(longBack);
     const strandL = createSmoothCapsuleMesh(0.048, 0.34, hairMat);
-    strandL.position.set(-0.245, -0.06, 0.03);
+    strandL.position.set(-sideStrandX, -0.06, sideStrandZ);
     strandL.rotation.z = -0.10;
     headPivot.add(strandL);
     const strandR = createSmoothCapsuleMesh(0.048, 0.34, hairMat);
-    strandR.position.set(0.245, -0.06, 0.03);
+    strandR.position.set(sideStrandX, -0.06, sideStrandZ);
     strandR.rotation.z = 0.10;
     headPivot.add(strandR);
   } else if (hairStyle === 'ponytail') {
@@ -1185,11 +1213,11 @@ export function createPlayerAvatar(
     braidBand.position.set(0.25, -0.25, 0.15);
     headPivot.add(braidBand);
   } else if (hairStyle === 'fluffy_afro') {
-    // Volumetric soft afro puff (tucks under hats cleanly)
-    const afroRadius = hasHeadCovering ? 0.27 : 0.34;
+    // Volumetric soft afro puff shifted behind the face so eyes/smile stay 100% clear
+    const afroRadius = hasHeadCovering ? 0.265 : 0.295;
     const afro = new THREE.Mesh(new THREE.SphereGeometry(afroRadius, 28, 22), hairMat);
-    afro.position.set(0, hasHeadCovering ? 0.06 : 0.10, -0.02);
-    afro.scale.set(1.06, 1.02, 1.06);
+    afro.position.set(0, hasHeadCovering ? 0.06 : 0.105, -0.085);
+    afro.scale.set(1.08, 1.02, 0.96);
     headPivot.add(afro);
   } else if (hairStyle === 'undercut') {
     if (!hasHeadCovering) {
@@ -1307,42 +1335,52 @@ export function createPlayerAvatar(
     ribbon.rotation.x = Math.PI / 2;
     headPivot.add(ribbon);
   } else if (custom.accessory === 'cat_ears') {
-    const earL = new THREE.Mesh(new THREE.ConeGeometry(0.056, 0.105, 16), hairMat);
-    earL.position.set(-0.155, 0.245, 0.01);
+    const earBoost = hairStyle === 'fluffy_afro' && !hasHeadCovering ? 0.095 : 0;
+    const earBand = new THREE.Mesh(
+      new THREE.TorusGeometry(0.278 + earBoost * 0.55, 0.012, 8, 28, Math.PI),
+      materials.woodDark
+    );
+    earBand.position.set(0, 0.03 + earBoost * 0.45, hairStyle === 'fluffy_afro' ? -0.05 : 0.01);
+    headPivot.add(earBand);
+    const earL = new THREE.Mesh(new THREE.ConeGeometry(0.058, 0.11, 16), hairMat);
+    earL.position.set(-0.155, 0.28 + earBoost, hairStyle === 'fluffy_afro' ? -0.04 : 0.01);
     earL.rotation.z = 0.35;
     headPivot.add(earL);
-    const earR = new THREE.Mesh(new THREE.ConeGeometry(0.056, 0.105, 16), hairMat);
-    earR.position.set(0.155, 0.245, 0.01);
+    const earR = new THREE.Mesh(new THREE.ConeGeometry(0.058, 0.11, 16), hairMat);
+    earR.position.set(0.155, 0.28 + earBoost, hairStyle === 'fluffy_afro' ? -0.04 : 0.01);
     earR.rotation.z = -0.35;
     headPivot.add(earR);
   } else if (custom.accessory === 'flower_clip') {
+    const surfaceBoost = hairStyle === 'fluffy_afro' ? 0.055 : hairStyle === 'curly_soft' ? 0.025 : 0;
     const flower = new THREE.Mesh(new THREE.SphereGeometry(0.04, 14, 14), materials.blushPink);
-    flower.position.set(0.20, 0.14, 0.15);
+    flower.position.set(0.20 + surfaceBoost, 0.14 + surfaceBoost * 0.5, 0.15);
     headPivot.add(flower);
     const center = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 10), materials.brassGold);
-    center.position.set(0.21, 0.14, 0.18);
+    center.position.set(0.21 + surfaceBoost, 0.14 + surfaceBoost * 0.5, 0.18);
     headPivot.add(center);
   } else if (custom.accessory === 'hair_bow') {
+    const bowBoost = hairStyle === 'fluffy_afro' ? 0.08 : hairStyle === 'curly_soft' ? 0.025 : 0;
     const bowKnot = new THREE.Mesh(new THREE.SphereGeometry(0.024, 12, 12), materials.terracotta);
-    bowKnot.position.set(-0.16, 0.215, 0.145);
+    bowKnot.position.set(-0.16 - bowBoost * 0.4, 0.22 + bowBoost, 0.13);
     headPivot.add(bowKnot);
     const bowL = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 12), materials.terracotta);
     bowL.scale.set(1.2, 0.85, 0.6);
-    bowL.position.set(-0.19, 0.22, 0.135);
+    bowL.position.set(-0.19 - bowBoost * 0.4, 0.225 + bowBoost, 0.12);
     bowL.rotation.z = 0.3;
     headPivot.add(bowL);
     const bowR = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 12), materials.terracotta);
     bowR.scale.set(1.2, 0.85, 0.6);
-    bowR.position.set(-0.13, 0.21, 0.145);
+    bowR.position.set(-0.13 - bowBoost * 0.4, 0.215 + bowBoost, 0.13);
     bowR.rotation.z = -0.3;
     headPivot.add(bowR);
   } else if (custom.accessory === 'hair_clips') {
+    const clipBoost = hairStyle === 'fluffy_afro' ? 0.065 : hairStyle === 'curly_soft' ? 0.025 : 0;
     const clip1 = createSmoothCapsuleMesh(0.008, 0.042, materials.terracotta);
-    clip1.position.set(-0.18, 0.16, 0.16);
+    clip1.position.set(-0.18 - clipBoost, 0.16 + clipBoost * 0.5, 0.16 + clipBoost);
     clip1.rotation.z = Math.PI / 2 - 0.3;
     headPivot.add(clip1);
     const clip2 = createSmoothCapsuleMesh(0.008, 0.042, materials.brassGold);
-    clip2.position.set(-0.18, 0.13, 0.16);
+    clip2.position.set(-0.18 - clipBoost, 0.13 + clipBoost * 0.5, 0.16 + clipBoost);
     clip2.rotation.z = Math.PI / 2 - 0.3;
     headPivot.add(clip2);
   } else if (custom.accessory === 'beanie') {
@@ -1374,16 +1412,16 @@ export function createPlayerAvatar(
     ribbon.rotation.x = Math.PI / 2;
     headPivot.add(ribbon);
   } else if (custom.accessory === 'earmuffs') {
-    const muffBand = new THREE.Mesh(new THREE.TorusGeometry(0.268, 0.016, 10, 24, Math.PI), materials.woodDark);
-    muffBand.position.set(0, 0.0, 0);
+    const muffBand = new THREE.Mesh(new THREE.TorusGeometry(0.282, 0.015, 10, 28, Math.PI), materials.woodDark);
+    muffBand.position.set(0, 0.02, 0);
     headPivot.add(muffBand);
     const muffL = new THREE.Mesh(new THREE.SphereGeometry(0.072, 16, 14), materials.cushionRose);
     muffL.scale.set(0.75, 1.0, 1.0);
-    muffL.position.set(-0.265, -0.01, 0);
+    muffL.position.set(-0.272, -0.01, 0);
     headPivot.add(muffL);
     const muffR = new THREE.Mesh(new THREE.SphereGeometry(0.072, 16, 14), materials.cushionRose);
     muffR.scale.set(0.75, 1.0, 1.0);
-    muffR.position.set(0.265, -0.01, 0);
+    muffR.position.set(0.272, -0.01, 0);
     headPivot.add(muffR);
   }
 
@@ -1417,6 +1455,12 @@ export function createPlayerAvatar(
   const handL = new THREE.Mesh(new THREE.SphereGeometry(isMasculine ? 0.046 : 0.040, 16, 14), skinMat);
   handL.position.set(0, -0.24, 0);
   armLPivot.add(handL);
+  if (!isDress && custom.topStyle === 'long_sleeve') {
+    const cuffL = new THREE.Mesh(new THREE.TorusGeometry(isMasculine ? 0.052 : 0.044, 0.011, 10, 20), topMat);
+    cuffL.position.set(0, -0.20, 0);
+    cuffL.rotation.x = Math.PI / 2;
+    armLPivot.add(cuffL);
+  }
   group.add(armLPivot);
 
   // 4. Right Arm Pivot Group (shoulder ball + smooth capsule)
@@ -1445,6 +1489,12 @@ export function createPlayerAvatar(
   const handR = new THREE.Mesh(new THREE.SphereGeometry(isMasculine ? 0.046 : 0.040, 16, 14), skinMat);
   handR.position.set(0, -0.24, 0);
   armRPivot.add(handR);
+  if (!isDress && custom.topStyle === 'long_sleeve') {
+    const cuffR = new THREE.Mesh(new THREE.TorusGeometry(isMasculine ? 0.052 : 0.044, 0.011, 10, 20), topMat);
+    cuffR.position.set(0, -0.20, 0);
+    cuffR.rotation.x = Math.PI / 2;
+    armRPivot.add(cuffR);
+  }
   group.add(armRPivot);
 
   // 5. Left Leg Pivot at hip (smooth capsule)
@@ -1510,8 +1560,8 @@ export function createPlayerAvatar(
       }
     } else if (style === 'boots') {
       addRoundedBootOrShoe(legPivot, shoeMat, materials.woodDark, -0.265);
-      // High smooth boot shaft going up the calf
-      const shaft = createSmoothCapsuleMesh(0.056, 0.15, shoeMat);
+      // High smooth boot shaft going up the calf (wider than pants to prevent Z-fighting)
+      const shaft = createSmoothCapsuleMesh(0.062, 0.15, shoeMat);
       shaft.position.set(0, -0.165, 0);
       legPivot.add(shaft);
       // Folded cuff / top collar
@@ -1621,8 +1671,8 @@ export function createPlayerAvatar(
       foot.position.set(0, -0.25, 0.02);
       legPivot.add(foot);
 
-      // Tall shiny shaft
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.058, 0.16, 12), shoeMat);
+      // Tall shiny shaft (wider than pants to prevent Z-fighting)
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.061, 0.16, 16), shoeMat);
       shaft.position.set(0, -0.14, 0);
       legPivot.add(shaft);
 
