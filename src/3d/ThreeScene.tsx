@@ -661,7 +661,7 @@ export function ThreeScene({
       y = 0.4;
     }
 
-    cameraRef.current.position.set(x, y, z);
+    cameraRef.current.position.lerp(new THREE.Vector3(x, y, z), 0.35);
     cameraRef.current.lookAt(target);
   }, []);
 
@@ -1514,37 +1514,41 @@ export function ThreeScene({
         }
       }
 
-      // Smooth Camera Follow / Aerial Damping
+      // Smooth Camera Follow / Aerial Damping (frame-rate independent)
       if (isExplore) {
+        const safeDelta = Math.min(delta, 0.05);
         const targetY = (loc === 'town' ? 0.7 : 0.6) + playerYRef.current;
-        cameraState.current.target.x = THREE.MathUtils.lerp(
+        cameraState.current.target.x = THREE.MathUtils.damp(
           cameraState.current.target.x,
           playerPos.current.x,
-          delta * 6.5
+          9.5,
+          safeDelta
         );
-        cameraState.current.target.y = THREE.MathUtils.lerp(
+        cameraState.current.target.y = THREE.MathUtils.damp(
           cameraState.current.target.y,
           targetY,
-          delta * 6.5
+          8.5,
+          safeDelta
         );
-        cameraState.current.target.z = THREE.MathUtils.lerp(
+        cameraState.current.target.z = THREE.MathUtils.damp(
           cameraState.current.target.z,
           playerPos.current.z,
-          delta * 6.5
+          9.5,
+          safeDelta
         );
 
         if (!cameraState.current.isDragging) {
           cameraState.current.radius = THREE.MathUtils.damp(
             cameraState.current.radius,
             cameraState.current.targetRadius,
-            8.0,
-            delta
+            9.0,
+            safeDelta
           );
           cameraState.current.phi = THREE.MathUtils.damp(
             cameraState.current.phi,
             cameraState.current.targetPhi,
-            8.0,
-            delta
+            9.0,
+            safeDelta
           );
         }
         updateCameraTransform();

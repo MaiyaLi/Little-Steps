@@ -176,7 +176,7 @@ export function CustomersView({
 
           {/* Dialogue Bubble */}
           <div className="bg-[#FAF4EB] border border-[#EAE0D0] p-4 rounded-2xl text-xs sm:text-sm text-[#433835] leading-relaxed">
-            <p>“{selectedCustomer.greeting}”</p>
+            <p>{selectedCustomer.greeting}</p>
           </div>
 
           {/* Tiny Challenge Box */}

@@ -729,13 +729,16 @@ export function createPlayerAvatar(
   } else {
     // Two-piece tops (all front details sit cleanly outside midTorsoR with zero Z-fighting)
     const topStyle = custom.topStyle || 'sweater';
+    const hasScarf = custom.accessory === 'cozy_scarf';
     const midTorsoR = (torsoRadiusTop + torsoRadiusWaist) * 0.52;
     const chestZ = midTorsoR + 0.008;
     if (topStyle === 'sweater') {
-      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.122, 0.030, 10, 24), topMat);
-      collar.position.set(0, 0.65, 0);
-      collar.rotation.x = Math.PI / 2;
-      group.add(collar);
+      if (!hasScarf) {
+        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.122, 0.030, 10, 24), topMat);
+        collar.position.set(0, 0.65, 0);
+        collar.rotation.x = Math.PI / 2;
+        group.add(collar);
+      }
     } else if (topStyle === 'hoodie') {
       const hood = new THREE.Mesh(new THREE.SphereGeometry(0.125, 18, 14, 0, Math.PI, 0, Math.PI), topMat);
       hood.position.set(0, 0.58, -0.145);
@@ -748,10 +751,12 @@ export function createPlayerAvatar(
       pocket.position.set(0, 0.43, chestZ);
       group.add(pocket);
     } else if (topStyle === 'blouse') {
-      const frill = new THREE.Mesh(new THREE.TorusGeometry(0.126, 0.022, 10, 24), materials.creamPlaster);
-      frill.position.set(0, 0.65, 0);
-      frill.rotation.x = Math.PI / 2;
-      group.add(frill);
+      if (!hasScarf) {
+        const frill = new THREE.Mesh(new THREE.TorusGeometry(0.126, 0.022, 10, 24), materials.creamPlaster);
+        frill.position.set(0, 0.65, 0);
+        frill.rotation.x = Math.PI / 2;
+        group.add(frill);
+      }
       const tie = new THREE.Mesh(new THREE.SphereGeometry(0.024, 12, 10), materials.terracotta);
       tie.position.set(0, 0.625, chestZ);
       group.add(tie);
@@ -922,6 +927,28 @@ export function createPlayerAvatar(
       const p2 = createSmoothCapsuleMesh(0.025, 0.07, bottomMat);
       p2.position.set(hipSpanForBottom(isMasculine) + 0.055, 0.24, 0);
       group.add(p2);
+    } else if (custom.bottomStyle === 'sweatpants') {
+      const cuffL = new THREE.Mesh(new THREE.TorusGeometry(0.056, 0.014, 10, 20), bottomMat);
+      cuffL.position.set(-hipSpanForBottom(isMasculine), 0.11, 0);
+      cuffL.rotation.x = Math.PI / 2;
+      group.add(cuffL);
+      const cuffR = new THREE.Mesh(new THREE.TorusGeometry(0.056, 0.014, 10, 20), bottomMat);
+      cuffR.position.set(hipSpanForBottom(isMasculine), 0.11, 0);
+      cuffR.rotation.x = Math.PI / 2;
+      group.add(cuffR);
+    } else if (custom.bottomStyle === 'overalls_shorts' && topStyle !== 'dungarees') {
+      const bib = new THREE.Mesh(
+        createSmoothTorsoGeo(torsoRadiusTop * 1.06, midTorsoR * 1.06, torsoRadiusWaist * 1.06, 0.20, -0.56, 1.12),
+        bottomMat
+      );
+      bib.position.set(0, 0.48, 0);
+      group.add(bib);
+      for (const sx of [-0.09, 0.09]) {
+        const strapArch = new THREE.Mesh(new THREE.TorusGeometry(0.132, 0.018, 10, 24, Math.PI), bottomMat);
+        strapArch.position.set(sx, 0.525, 0);
+        strapArch.rotation.y = Math.PI / 2;
+        group.add(strapArch);
+      }
     }
   }
 
@@ -1018,12 +1045,17 @@ export function createPlayerAvatar(
   smile.rotation.z = Math.PI;
   headPivot.add(smile);
 
-  // Hairstyle Variations
+  // Hairstyle Variations with Hat Priority Layering
   const hairStyle = custom.hairStyle || 'bob_cut';
+  const hasHeadCovering =
+    custom.accessory === 'beanie' ||
+    custom.accessory === 'sun_hat' ||
+    custom.accessory === 'beret' ||
+    custom.accessory === 'straw_boater';
 
   // Base scalp cap (hemisphere tilted back so it never pokes into face/eyes)
   const hairCap = new THREE.Mesh(
-    new THREE.SphereGeometry(0.262, 28, 22, 0, Math.PI * 2, 0, Math.PI * 0.58),
+    new THREE.SphereGeometry(0.262, 28, 22, 0, Math.PI * 2, 0, Math.PI * 0.56),
     hairMat
   );
   hairCap.position.set(0, 0.035, -0.025);
@@ -1082,34 +1114,48 @@ export function createPlayerAvatar(
     strandR.rotation.z = 0.10;
     headPivot.add(strandR);
   } else if (hairStyle === 'ponytail') {
+    const tieY = hasHeadCovering ? 0.04 : 0.18;
     const tie = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.015, 10, 20), materials.terracotta);
-    tie.position.set(0, 0.18, -0.25);
+    tie.position.set(0, tieY, -0.25);
     headPivot.add(tie);
     const tailMesh = createSmoothCapsuleMesh(0.055, 0.30, hairMat);
-    tailMesh.position.set(0, 0.06, -0.32);
+    tailMesh.position.set(0, tieY - 0.12, -0.31);
     tailMesh.rotation.x = -0.45;
     headPivot.add(tailMesh);
-  } else if (hairStyle === 'double_buns') {
-    const bunL = new THREE.Mesh(new THREE.SphereGeometry(0.095, 18, 16), hairMat);
-    bunL.position.set(-0.19, 0.26, -0.04);
-    headPivot.add(bunL);
-    const bunR = new THREE.Mesh(new THREE.SphereGeometry(0.095, 18, 16), hairMat);
-    bunR.position.set(0.19, 0.26, -0.04);
-    headPivot.add(bunR);
+  } else if (hairStyle === 'double_buns' || hairStyle === 'space_buns') {
+    if (!hasHeadCovering) {
+      const bunL = new THREE.Mesh(new THREE.SphereGeometry(0.095, 18, 16), hairMat);
+      bunL.position.set(-0.19, 0.26, -0.04);
+      headPivot.add(bunL);
+      const bunR = new THREE.Mesh(new THREE.SphereGeometry(0.095, 18, 16), hairMat);
+      bunR.position.set(0.19, 0.26, -0.04);
+      headPivot.add(bunR);
+      if (hairStyle === 'space_buns') {
+        const ringL = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.012, 8, 18), materials.terracotta);
+        ringL.position.set(-0.17, 0.21, -0.03);
+        ringL.rotation.set(Math.PI / 2, 0.35, 0);
+        headPivot.add(ringL);
+        const ringR = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.012, 8, 18), materials.terracotta);
+        ringR.position.set(0.17, 0.21, -0.03);
+        ringR.rotation.set(Math.PI / 2, -0.35, 0);
+        headPivot.add(ringR);
+      }
+    }
   } else if (hairStyle === 'messy_shag') {
-    // Smooth layered soft tufts
-    const tuft1 = createSmoothCapsuleMesh(0.052, 0.14, hairMat);
-    tuft1.position.set(-0.11, 0.25, 0.05);
-    tuft1.rotation.z = 0.42;
-    headPivot.add(tuft1);
-    const tuft2 = createSmoothCapsuleMesh(0.052, 0.15, hairMat);
-    tuft2.position.set(0.11, 0.25, 0.05);
-    tuft2.rotation.z = -0.42;
-    headPivot.add(tuft2);
-    const tuft3 = createSmoothCapsuleMesh(0.048, 0.13, hairMat);
-    tuft3.position.set(0, 0.27, -0.05);
-    tuft3.rotation.x = -0.35;
-    headPivot.add(tuft3);
+    if (!hasHeadCovering) {
+      const tuft1 = createSmoothCapsuleMesh(0.052, 0.14, hairMat);
+      tuft1.position.set(-0.11, 0.25, 0.05);
+      tuft1.rotation.z = 0.42;
+      headPivot.add(tuft1);
+      const tuft2 = createSmoothCapsuleMesh(0.052, 0.15, hairMat);
+      tuft2.position.set(0.11, 0.25, 0.05);
+      tuft2.rotation.z = -0.42;
+      headPivot.add(tuft2);
+      const tuft3 = createSmoothCapsuleMesh(0.048, 0.13, hairMat);
+      tuft3.position.set(0, 0.27, -0.05);
+      tuft3.rotation.x = -0.35;
+      headPivot.add(tuft3);
+    }
   } else if (hairStyle === 'straight_bangs') {
     // Smooth curved straight bangs hugging the forehead + capsule side locks
     const straightFringe = new THREE.Mesh(
@@ -1139,20 +1185,21 @@ export function createPlayerAvatar(
     braidBand.position.set(0.25, -0.25, 0.15);
     headPivot.add(braidBand);
   } else if (hairStyle === 'fluffy_afro') {
-    // Volumetric soft afro puff
-    const afro = new THREE.Mesh(new THREE.SphereGeometry(0.34, 28, 22), hairMat);
-    afro.position.set(0, 0.10, -0.02);
-    afro.scale.set(1.08, 1.05, 1.08);
+    // Volumetric soft afro puff (tucks under hats cleanly)
+    const afroRadius = hasHeadCovering ? 0.27 : 0.34;
+    const afro = new THREE.Mesh(new THREE.SphereGeometry(afroRadius, 28, 22), hairMat);
+    afro.position.set(0, hasHeadCovering ? 0.06 : 0.10, -0.02);
+    afro.scale.set(1.06, 1.02, 1.06);
     headPivot.add(afro);
   } else if (hairStyle === 'undercut') {
-    // Smooth swept pompadour wave
-    const sweptTop = createSmoothCapsuleMesh(0.105, 0.28, hairMat);
-    sweptTop.position.set(0.02, 0.23, 0.01);
-    sweptTop.rotation.set(Math.PI / 2 - 0.12, 0, -0.14);
-    sweptTop.scale.set(1.05, 1.0, 0.68);
-    headPivot.add(sweptTop);
+    if (!hasHeadCovering) {
+      const sweptTop = createSmoothCapsuleMesh(0.105, 0.28, hairMat);
+      sweptTop.position.set(0.02, 0.23, 0.01);
+      sweptTop.rotation.set(Math.PI / 2 - 0.12, 0, -0.14);
+      sweptTop.scale.set(1.05, 1.0, 0.68);
+      headPivot.add(sweptTop);
+    }
   } else if (hairStyle === 'pixie_cut') {
-    // Smooth layered short pixie
     const pixie1 = new THREE.Mesh(new THREE.SphereGeometry(0.10, 16, 14), hairMat);
     pixie1.position.set(-0.10, 0.18, 0.15);
     pixie1.scale.set(1.1, 0.85, 0.9);
@@ -1161,6 +1208,39 @@ export function createPlayerAvatar(
     pixie2.position.set(0.08, 0.19, 0.14);
     pixie2.scale.set(1.1, 0.85, 0.9);
     headPivot.add(pixie2);
+  } else if (hairStyle === 'half_updo') {
+    const backLocks = new THREE.Mesh(createSmoothSkirtGeo(0.14, 0.19, 0.32), hairMat);
+    backLocks.position.set(0, -0.10, -0.16);
+    backLocks.rotation.x = 0.14;
+    headPivot.add(backLocks);
+    if (!hasHeadCovering) {
+      const topBun = new THREE.Mesh(new THREE.SphereGeometry(0.09, 18, 16), hairMat);
+      topBun.position.set(0, 0.25, -0.10);
+      headPivot.add(topBun);
+    }
+  } else if (hairStyle === 'low_ponytail') {
+    const lowTie = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.014, 10, 20), materials.terracotta);
+    lowTie.position.set(0, -0.01, -0.25);
+    headPivot.add(lowTie);
+    const lowTail = createSmoothCapsuleMesh(0.052, 0.28, hairMat);
+    lowTail.position.set(0, -0.13, -0.29);
+    lowTail.rotation.x = -0.32;
+    headPivot.add(lowTail);
+  } else if (hairStyle === 'wavy_bob') {
+    const wL = createSmoothCapsuleMesh(0.058, 0.24, hairMat);
+    wL.position.set(-0.245, -0.03, 0.03);
+    wL.rotation.z = -0.14;
+    headPivot.add(wL);
+    const wR = createSmoothCapsuleMesh(0.058, 0.24, hairMat);
+    wR.position.set(0.245, -0.03, 0.03);
+    wR.rotation.z = 0.14;
+    headPivot.add(wR);
+    const curlTipL = new THREE.Mesh(new THREE.SphereGeometry(0.062, 14, 12), hairMat);
+    curlTipL.position.set(-0.255, -0.14, 0.03);
+    headPivot.add(curlTipL);
+    const curlTipR = new THREE.Mesh(new THREE.SphereGeometry(0.062, 14, 12), hairMat);
+    curlTipR.position.set(0.255, -0.14, 0.03);
+    headPivot.add(curlTipR);
   }
 
   // Accessories on Head
@@ -1281,6 +1361,18 @@ export function createPlayerAvatar(
     const pompom = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 14), materials.fabricCream);
     pompom.position.set(0, 0.37, -0.10);
     headPivot.add(pompom);
+  } else if (custom.accessory === 'straw_boater') {
+    const strawMat = new THREE.MeshStandardMaterial({ color: 0xedd6a4, roughness: 0.85 });
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.024, 32), strawMat);
+    brim.position.set(0, 0.21, -0.02);
+    headPivot.add(brim);
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.10, 28), strawMat);
+    crown.position.set(0, 0.26, -0.02);
+    headPivot.add(crown);
+    const ribbon = new THREE.Mesh(new THREE.TorusGeometry(0.242, 0.016, 10, 28), materials.roofBurgundy);
+    ribbon.position.set(0, 0.23, -0.02);
+    ribbon.rotation.x = Math.PI / 2;
+    headPivot.add(ribbon);
   } else if (custom.accessory === 'earmuffs') {
     const muffBand = new THREE.Mesh(new THREE.TorusGeometry(0.268, 0.016, 10, 24, Math.PI), materials.woodDark);
     muffBand.position.set(0, 0.0, 0);
@@ -1357,7 +1449,7 @@ export function createPlayerAvatar(
 
   // 5. Left Leg Pivot at hip (smooth capsule)
   const hipSpan = isMasculine ? 0.095 : 0.075;
-  const isShorts = !isDress && custom.bottomStyle === 'shorts';
+  const isShorts = !isDress && (custom.bottomStyle === 'shorts' || custom.bottomStyle === 'overalls_shorts');
   const isBareLeg =
     isDress ||
     isShorts ||
