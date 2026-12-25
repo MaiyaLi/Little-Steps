@@ -54,6 +54,7 @@ import { Navigation, NavigationTab } from './components/Navigation';
 import { TodayView } from './components/TodayView';
 import { MenuItem } from './data/cafeMenuData';
 import { CelebrationToast, ToastMessage } from './components/CelebrationToast';
+import type { FeatureIntroId } from './components/TutorialOverlay';
 
 const TownView = lazy(() =>
   import('./components/TownView').then((m) => ({ default: m.TownView }))
@@ -139,6 +140,22 @@ export default function App() {
   const [showTutorial, setShowTutorial] = useState<boolean>(() => {
     return Boolean(gameState.onboardingCompleted && !gameState.tutorialCompleted);
   });
+  const [activeFeatureIntro, setActiveFeatureIntro] = useState<FeatureIntroId | null>(null);
+
+  const maybeTriggerFeatureIntro = useCallback((introId: FeatureIntroId) => {
+    try {
+      const key = 'LITTLE_STEPS_SEEN_INTROS';
+      const raw = localStorage.getItem(key);
+      const seen: string[] = raw ? JSON.parse(raw) : [];
+      if (seen.includes(introId)) return;
+      localStorage.setItem(key, JSON.stringify([...seen, introId]));
+      setTimeout(() => {
+        setActiveFeatureIntro(introId);
+      }, 1500);
+    } catch {
+      // Ignore storage failures
+    }
+  }, []);
 
   useEffect(() => {
     if (currentTab === 'town') {
@@ -191,6 +208,7 @@ export default function App() {
 
   const handleDismissTutorial = useCallback(() => {
     setShowTutorial(false);
+    setActiveFeatureIntro(null);
     setGameState((prev) => ({
       ...prev,
       tutorialCompleted: true,
@@ -376,10 +394,20 @@ export default function App() {
         setTimeout(() => {
           if (newTotalQuests === 1) {
             triggerAchievement('first_quest', 'First Step', 'You finished your very first daily quest!');
+          } else if (newTotalQuests === 2) {
+            maybeTriggerFeatureIntro('build');
+          } else if (newTotalQuests === 3) {
+            maybeTriggerFeatureIntro('pet');
+          } else if (newTotalQuests === 4) {
+            maybeTriggerFeatureIntro('visitors');
           } else if (newTotalQuests === 5) {
             triggerAchievement('five_quests', 'Gentle Rhythm', 'You completed 5 real-life quests!');
+          } else if (newTotalQuests === 6) {
+            maybeTriggerFeatureIntro('customizer');
           } else if (newTotalQuests === 10) {
             triggerAchievement('ten_quests', 'Village Pillar', '10 quests completed! Look at your 3D town grow.');
+          } else if (newTotalQuests === 14) {
+            maybeTriggerFeatureIntro('cafe_build');
           }
         }, 1000);
 
@@ -1674,10 +1702,11 @@ export default function App() {
       {/* Toast Banner */}
       <CelebrationToast toast={toast} onDismiss={() => setToast(null)} />
 
-      {/* Interactive First-Time Tutorial Guide */}
-      {showTutorial && (
+      {/* Interactive First-Time Tutorial & Progressive Feature Introductions */}
+      {(showTutorial || activeFeatureIntro) && (
         <Suspense fallback={null}>
           <TutorialOverlay
+            featureIntro={showTutorial ? null : activeFeatureIntro}
             onDismiss={handleDismissTutorial}
             onNavigateTab={(tab) => {
               setCurrentTab(tab as NavigationTab);
