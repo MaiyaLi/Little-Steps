@@ -16,6 +16,58 @@ export interface CollisionObstacle {
   halfD?: number;
   rotation?: number; // radians
   isDoorClearance?: boolean; // if true, allows passage near threshold
+  topY?: number; // optional standable top height above ground
+}
+
+export function getObstacleTopHeight(obs: CollisionObstacle): number {
+  if (typeof obs.topY === 'number') return obs.topY;
+  const id = obs.id.toLowerCase();
+  // Tall structures/trees/walls cannot be jumped onto
+  if (
+    id.includes('house') ||
+    id.includes('cafe') ||
+    id.includes('cottage') ||
+    id.includes('store') ||
+    id.includes('wall') ||
+    id.includes('tree') ||
+    id.includes('bamboo') ||
+    id.includes('pole') ||
+    id.includes('arch') ||
+    id.includes('pergola') ||
+    id.includes('gazebo') ||
+    id.includes('lamp')
+  ) {
+    return 3.0;
+  }
+  if (id.includes('table') || id.includes('counter') || id.includes('bar') || id.includes('espresso') || id.includes('display')) {
+    return 0.58;
+  }
+  if (id.includes('bench') || id.includes('chair') || id.includes('stool') || id.includes('sofa') || id.includes('seat')) {
+    return 0.36;
+  }
+  if (id.includes('rock') || id.includes('planter') || id.includes('shrub') || id.includes('flower') || id.includes('crate')) {
+    return 0.38;
+  }
+  return 0.44;
+}
+
+export function getStandableSurfaceHeight(
+  x: number,
+  z: number,
+  playerRelY: number,
+  baseGroundY: number,
+  obstacles: CollisionObstacle[]
+): number {
+  let highest = baseGroundY;
+  for (let i = 0; i < obstacles.length; i++) {
+    const obs = obstacles[i];
+    const topH = getObstacleTopHeight(obs);
+    if (topH > 1.5) continue;
+    if (playerRelY >= topH - 0.22 && checkCircleObstacleCollision(x, z, 0.14, obs)) {
+      highest = Math.max(highest, baseGroundY + topH);
+    }
+  }
+  return highest;
 }
 
 export interface TownBounds {
@@ -1018,8 +1070,14 @@ export function resolveMovement(
   targetZ: number,
   bodyRadius: number,
   obstacles: CollisionObstacle[],
-  bounds: TownBounds
+  bounds: TownBounds,
+  playerRelY: number = 0
 ): { x: number; z: number } {
+  const activeObstacles =
+    playerRelY > 0.05
+      ? obstacles.filter((obs) => getObstacleTopHeight(obs) > playerRelY + 0.08)
+      : obstacles;
+
   // Step 1: Clamp within rectangular safety limits & irregular natural perimeter
   const perimeterClamped = clampToIrregularPerimeter(targetX, targetZ, bounds, bodyRadius);
   const clampedTargetX = perimeterClamped.x;
@@ -1029,8 +1087,8 @@ export function resolveMovement(
   let newX = clampedTargetX;
   let collidesX = !isWithinPlayablePerimeter(newX, currentZ, bounds, bodyRadius);
   if (!collidesX) {
-    for (let i = 0; i < obstacles.length; i++) {
-      if (checkCircleObstacleCollision(newX, currentZ, bodyRadius, obstacles[i])) {
+    for (let i = 0; i < activeObstacles.length; i++) {
+      if (checkCircleObstacleCollision(newX, currentZ, bodyRadius, activeObstacles[i])) {
         collidesX = true;
         break;
       }
@@ -1044,8 +1102,8 @@ export function resolveMovement(
   let newZ = clampedTargetZ;
   let collidesZ = !isWithinPlayablePerimeter(newX, newZ, bounds, bodyRadius);
   if (!collidesZ) {
-    for (let i = 0; i < obstacles.length; i++) {
-      if (checkCircleObstacleCollision(newX, newZ, bodyRadius, obstacles[i])) {
+    for (let i = 0; i < activeObstacles.length; i++) {
+      if (checkCircleObstacleCollision(newX, newZ, bodyRadius, activeObstacles[i])) {
         collidesZ = true;
         break;
       }
@@ -1059,8 +1117,8 @@ export function resolveMovement(
   if (newX === currentX && newZ === currentZ && (targetX !== currentX || targetZ !== currentZ)) {
     const projected = clampToIrregularPerimeter(targetX, targetZ, bounds, bodyRadius);
     let projBlocked = false;
-    for (let i = 0; i < obstacles.length; i++) {
-      if (checkCircleObstacleCollision(projected.x, projected.z, bodyRadius, obstacles[i])) {
+    for (let i = 0; i < activeObstacles.length; i++) {
+      if (checkCircleObstacleCollision(projected.x, projected.z, bodyRadius, activeObstacles[i])) {
         projBlocked = true;
         break;
       }
@@ -1072,8 +1130,8 @@ export function resolveMovement(
     const halfStepX = currentX + (clampedTargetX - currentX) * 0.5;
     let halfBlockedX = !isWithinPlayablePerimeter(halfStepX, currentZ, bounds, bodyRadius);
     if (!halfBlockedX) {
-      for (let i = 0; i < obstacles.length; i++) {
-        if (checkCircleObstacleCollision(halfStepX, currentZ, bodyRadius, obstacles[i])) {
+      for (let i = 0; i < activeObstacles.length; i++) {
+        if (checkCircleObstacleCollision(halfStepX, currentZ, bodyRadius, activeObstacles[i])) {
           halfBlockedX = true;
           break;
         }
@@ -1084,8 +1142,8 @@ export function resolveMovement(
     const halfStepZ = currentZ + (clampedTargetZ - currentZ) * 0.5;
     let halfBlockedZ = !isWithinPlayablePerimeter(newX, halfStepZ, bounds, bodyRadius);
     if (!halfBlockedZ) {
-      for (let i = 0; i < obstacles.length; i++) {
-        if (checkCircleObstacleCollision(newX, halfStepZ, bodyRadius, obstacles[i])) {
+      for (let i = 0; i < activeObstacles.length; i++) {
+        if (checkCircleObstacleCollision(newX, halfStepZ, bodyRadius, activeObstacles[i])) {
           halfBlockedZ = true;
           break;
         }

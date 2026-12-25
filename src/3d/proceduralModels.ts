@@ -421,32 +421,38 @@ export function createCustomerCharacter(customer: Customer, isSitting: boolean =
     group.add(apron);
   }
 
-  // 3. Left Arm Pivot Group (smooth capsule)
+  // 3. Left Arm Pivot Group (smooth capsule + shoulder cap)
   const armLPivot = new THREE.Group();
   armLPivot.name = 'char_arm_l';
-  armLPivot.position.set(-0.22, isSitting ? 0.48 : 0.58, 0.02);
-  const armLMesh = createSmoothCapsuleMesh(0.046, 0.25, shirtMat);
-  armLMesh.position.set(0, -0.11, 0);
+  armLPivot.position.set(-0.195, isSitting ? 0.51 : 0.60, 0.02);
+  armLPivot.rotation.z = -0.06;
+  const npcShoulderL = new THREE.Mesh(new THREE.SphereGeometry(0.050, 14, 12), shirtMat);
+  armLPivot.add(npcShoulderL);
+  const armLMesh = createSmoothCapsuleMesh(0.044, 0.24, shirtMat);
+  armLMesh.position.set(0, -0.105, 0);
   armLPivot.add(armLMesh);
   const handL = new THREE.Mesh(new THREE.SphereGeometry(0.042, 16, 14), skinMat);
-  handL.position.set(0, -0.24, 0);
+  handL.position.set(0, -0.23, 0);
   armLPivot.add(handL);
   group.add(armLPivot);
 
-  // 4. Right Arm Pivot Group (smooth capsule)
+  // 4. Right Arm Pivot Group (smooth capsule + shoulder cap)
   const armRPivot = new THREE.Group();
   armRPivot.name = 'char_arm_r';
-  armRPivot.position.set(0.22, isSitting ? 0.48 : 0.58, 0.02);
-  const armRMesh = createSmoothCapsuleMesh(0.046, 0.25, shirtMat);
-  armRMesh.position.set(0, -0.11, 0);
+  armRPivot.position.set(0.195, isSitting ? 0.51 : 0.60, 0.02);
+  armRPivot.rotation.z = 0.06;
+  const npcShoulderR = new THREE.Mesh(new THREE.SphereGeometry(0.050, 14, 12), shirtMat);
+  armRPivot.add(npcShoulderR);
+  const armRMesh = createSmoothCapsuleMesh(0.044, 0.24, shirtMat);
+  armRMesh.position.set(0, -0.105, 0);
   armRPivot.add(armRMesh);
   const handR = new THREE.Mesh(new THREE.SphereGeometry(0.042, 16, 14), skinMat);
-  handR.position.set(0, -0.24, 0);
+  handR.position.set(0, -0.23, 0);
   armRPivot.add(handR);
 
   if (customer.accessory === 'mug') {
     const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.08, 18), materials.creamPlaster);
-    mug.position.set(0, -0.24, 0.06);
+    mug.position.set(0, -0.23, 0.06);
     armRPivot.add(mug);
   }
   group.add(armRPivot);
@@ -606,8 +612,8 @@ export function createPlayerAvatar(
   const torsoRadiusBottom = isMasculine ? 0.205 : 0.172;
   const torsoHeight = isMasculine ? (isDress ? 0.42 : 0.28) : (isDress ? 0.38 : 0.25);
   const torsoY = isMasculine ? (isDress ? 0.49 : 0.54) : (isDress ? 0.47 : 0.52);
-  const armSpan = isMasculine ? 0.275 : 0.21;
-  const armY = isMasculine ? 0.60 : 0.56;
+  const armSpan = isMasculine ? 0.235 : 0.185;
+  const armY = isMasculine ? 0.635 : 0.605;
   const isShortSleeve = isDress
     ? (custom.dressStyle === 'sundress')
     : (custom.topStyle === 'tshirt' || custom.topStyle === 'crop_top');
@@ -919,33 +925,35 @@ export function createPlayerAvatar(
     }
   }
 
-  // Crossbody Shoulder Bag Accessory (smooth rounded satchel)
+  // Crossbody Shoulder Bag Accessory (fitted diagonal strap + hip-cleared satchel)
   if (custom.accessory === 'shoulder_bag') {
-    const strap = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.018, 10, 24), materials.woodDark);
-    strap.position.set(0, 0.48, 0);
-    strap.rotation.set(Math.PI / 2.3, 0.4, 0);
+    const strap = new THREE.Mesh(
+      new THREE.TorusGeometry(isMasculine ? 0.248 : 0.205, 0.016, 10, 26),
+      materials.woodDark
+    );
+    strap.position.set(0, 0.51, 0);
+    strap.rotation.set(Math.PI / 2.2, 0.52, 0);
     group.add(strap);
-    const pouch = createSmoothCapsuleMesh(0.052, 0.13, materials.woodDark);
-    pouch.position.set(0.20, 0.36, 0.05);
-    pouch.rotation.z = -0.15;
+    const bagX = isMasculine ? 0.22 : 0.185;
+    const pouch = createSmoothCapsuleMesh(0.048, 0.12, materials.woodDark);
+    pouch.position.set(bagX, 0.36, -0.05);
+    pouch.rotation.z = -0.12;
     group.add(pouch);
-    const flap = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 10), materials.brassGold);
-    flap.position.set(0.22, 0.36, 0.09);
-    flap.rotation.x = Math.PI / 2;
+    const flap = new THREE.Mesh(new THREE.SphereGeometry(0.013, 10, 10), materials.brassGold);
+    flap.position.set(bagX + 0.025, 0.37, -0.015);
     group.add(flap);
   }
 
-  // Cozy Scarf Accessory (around neck)
+  // Cozy Scarf Accessory (snug neck ring + chest-hugging tail)
   if (custom.accessory === 'cozy_scarf') {
-    const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.048, 8, 16), materials.terracotta);
-    scarf.position.set(0, 0.65, 0);
+    const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.125, 0.042, 12, 24), materials.terracotta);
+    scarf.position.set(0, 0.665, 0);
     scarf.rotation.x = Math.PI / 2;
     group.add(scarf);
-    // Hanging scarf tail
-    const scarfTail = createSmoothCapsuleMesh(0.032, 0.20, materials.terracotta);
-    scarfTail.position.set(0.08, 0.52, 0.18);
-    scarfTail.rotation.z = -0.15;
-    scarfTail.scale.set(1.1, 1.0, 0.55);
+    const scarfTail = createSmoothCapsuleMesh(0.028, 0.17, materials.terracotta);
+    scarfTail.position.set(0.06, 0.55, (isMasculine ? 0.22 : 0.175) + 0.015);
+    scarfTail.rotation.set(-0.15, 0, -0.12);
+    scarfTail.scale.set(1.1, 1.0, 0.5);
     group.add(scarfTail);
   }
 
@@ -1158,30 +1166,44 @@ export function createPlayerAvatar(
   // Accessories on Head
   if (custom.accessory === 'wire_glasses') {
     const frameL = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.008, 10, 20), materials.brassGold);
-    frameL.position.set(-0.085, 0.02, 0.24);
+    frameL.position.set(-0.085, 0.02, 0.242);
     headPivot.add(frameL);
     const frameR = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.008, 10, 20), materials.brassGold);
-    frameR.position.set(0.085, 0.02, 0.24);
+    frameR.position.set(0.085, 0.02, 0.242);
     headPivot.add(frameR);
     const bridge = createSmoothCapsuleMesh(0.007, 0.06, materials.brassGold);
     bridge.position.set(0, 0.02, 0.25);
     bridge.rotation.z = Math.PI / 2;
     headPivot.add(bridge);
+    for (const side of [-1, 1]) {
+      const arm = createSmoothCapsuleMesh(0.006, 0.24, materials.brassGold);
+      arm.position.set(side * 0.195, 0.02, 0.125);
+      arm.rotation.x = Math.PI / 2;
+      arm.rotation.y = side * 0.42;
+      headPivot.add(arm);
+    }
   } else if (custom.accessory === 'sunglasses') {
     const lensL = createSmoothCapsuleMesh(0.032, 0.09, materials.darkCharcoal);
     lensL.rotation.z = Math.PI / 2;
     lensL.scale.set(1.0, 1.0, 0.35);
-    lensL.position.set(-0.085, 0.02, 0.24);
+    lensL.position.set(-0.085, 0.02, 0.242);
     headPivot.add(lensL);
     const lensR = createSmoothCapsuleMesh(0.032, 0.09, materials.darkCharcoal);
     lensR.rotation.z = Math.PI / 2;
     lensR.scale.set(1.0, 1.0, 0.35);
-    lensR.position.set(0.085, 0.02, 0.24);
+    lensR.position.set(0.085, 0.02, 0.242);
     headPivot.add(lensR);
     const bridge = createSmoothCapsuleMesh(0.008, 0.05, materials.darkCharcoal);
-    bridge.position.set(0, 0.03, 0.24);
+    bridge.position.set(0, 0.03, 0.242);
     bridge.rotation.z = Math.PI / 2;
     headPivot.add(bridge);
+    for (const side of [-1, 1]) {
+      const arm = createSmoothCapsuleMesh(0.007, 0.24, materials.darkCharcoal);
+      arm.position.set(side * 0.195, 0.02, 0.125);
+      arm.rotation.x = Math.PI / 2;
+      arm.rotation.y = side * 0.42;
+      headPivot.add(arm);
+    }
   } else if (custom.accessory === 'beret') {
     const beretMat = new THREE.MeshStandardMaterial({ color: 0x933b49, roughness: 0.7 });
     const beretDisc = new THREE.Mesh(new THREE.SphereGeometry(0.26, 24, 16), beretMat);
@@ -1206,29 +1228,32 @@ export function createPlayerAvatar(
     headPivot.add(ribbon);
   } else if (custom.accessory === 'cat_ears') {
     const earL = new THREE.Mesh(new THREE.ConeGeometry(0.056, 0.105, 16), hairMat);
-    earL.position.set(-0.16, 0.26, 0.02);
+    earL.position.set(-0.155, 0.245, 0.01);
     earL.rotation.z = 0.35;
     headPivot.add(earL);
     const earR = new THREE.Mesh(new THREE.ConeGeometry(0.056, 0.105, 16), hairMat);
-    earR.position.set(0.16, 0.26, 0.02);
+    earR.position.set(0.155, 0.245, 0.01);
     earR.rotation.z = -0.35;
     headPivot.add(earR);
   } else if (custom.accessory === 'flower_clip') {
     const flower = new THREE.Mesh(new THREE.SphereGeometry(0.04, 14, 14), materials.blushPink);
-    flower.position.set(0.20, 0.14, 0.16);
+    flower.position.set(0.20, 0.14, 0.15);
     headPivot.add(flower);
     const center = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 10), materials.brassGold);
-    center.position.set(0.21, 0.14, 0.19);
+    center.position.set(0.21, 0.14, 0.18);
     headPivot.add(center);
   } else if (custom.accessory === 'hair_bow') {
+    const bowKnot = new THREE.Mesh(new THREE.SphereGeometry(0.024, 12, 12), materials.terracotta);
+    bowKnot.position.set(-0.16, 0.215, 0.145);
+    headPivot.add(bowKnot);
     const bowL = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 12), materials.terracotta);
     bowL.scale.set(1.2, 0.85, 0.6);
-    bowL.position.set(-0.185, 0.22, 0.14);
+    bowL.position.set(-0.19, 0.22, 0.135);
     bowL.rotation.z = 0.3;
     headPivot.add(bowL);
     const bowR = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 12), materials.terracotta);
     bowR.scale.set(1.2, 0.85, 0.6);
-    bowR.position.set(-0.135, 0.21, 0.14);
+    bowR.position.set(-0.13, 0.21, 0.145);
     bowR.rotation.z = -0.3;
     headPivot.add(bowR);
   } else if (custom.accessory === 'hair_clips') {
@@ -1241,74 +1266,92 @@ export function createPlayerAvatar(
     clip2.rotation.z = Math.PI / 2 - 0.3;
     headPivot.add(clip2);
   } else if (custom.accessory === 'beanie') {
-    const beanieCap = new THREE.Mesh(new THREE.SphereGeometry(0.27, 14, 14), materials.roofBurgundy);
-    beanieCap.position.set(0, 0.12, -0.02);
-    beanieCap.scale.set(1.04, 1.15, 1.05);
+    const beanieCap = new THREE.Mesh(
+      new THREE.SphereGeometry(0.275, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.52),
+      materials.roofBurgundy
+    );
+    beanieCap.position.set(0, 0.09, -0.025);
+    beanieCap.rotation.x = -0.35;
+    beanieCap.scale.set(1.04, 1.05, 1.04);
     headPivot.add(beanieCap);
-    const pompom = new THREE.Mesh(new THREE.DodecahedronGeometry(0.08, 1), materials.fabricCream);
-    pompom.position.set(0, 0.42, -0.02);
+    const beanieCuff = new THREE.Mesh(new THREE.TorusGeometry(0.258, 0.028, 10, 26), materials.roofBurgundy);
+    beanieCuff.position.set(0, 0.125, -0.015);
+    beanieCuff.rotation.x = Math.PI / 2 - 0.35;
+    headPivot.add(beanieCuff);
+    const pompom = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 14), materials.fabricCream);
+    pompom.position.set(0, 0.37, -0.10);
     headPivot.add(pompom);
   } else if (custom.accessory === 'earmuffs') {
-    const muffBand = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.018, 6, 16, Math.PI), materials.woodDark);
-    muffBand.position.set(0, 0.08, 0);
+    const muffBand = new THREE.Mesh(new THREE.TorusGeometry(0.268, 0.016, 10, 24, Math.PI), materials.woodDark);
+    muffBand.position.set(0, 0.0, 0);
     headPivot.add(muffBand);
-    const muffL = new THREE.Mesh(new THREE.DodecahedronGeometry(0.08, 1), materials.cushionRose);
-    muffL.position.set(-0.25, 0.06, 0);
+    const muffL = new THREE.Mesh(new THREE.SphereGeometry(0.072, 16, 14), materials.cushionRose);
+    muffL.scale.set(0.75, 1.0, 1.0);
+    muffL.position.set(-0.265, -0.01, 0);
     headPivot.add(muffL);
-    const muffR = new THREE.Mesh(new THREE.DodecahedronGeometry(0.08, 1), materials.cushionRose);
-    muffR.position.set(0.25, 0.06, 0);
+    const muffR = new THREE.Mesh(new THREE.SphereGeometry(0.072, 16, 14), materials.cushionRose);
+    muffR.scale.set(0.75, 1.0, 1.0);
+    muffR.position.set(0.265, -0.01, 0);
     headPivot.add(muffR);
   }
 
   group.add(headPivot);
 
-  // 3. Left Arm Pivot Group (smooth capsule with skirt/hip clearance)
+  // 3. Left Arm Pivot Group (shoulder ball + smooth capsule)
   const armClearance = isDress || isSkirtBottom ? 0.14 : 0.06;
+  const shoulderRadius = isMasculine ? 0.056 : 0.048;
   const armLPivot = new THREE.Group();
   armLPivot.name = 'char_arm_l';
   armLPivot.position.set(-armSpan, armY, 0.02);
   armLPivot.rotation.z = -armClearance;
+
+  const shoulderL = new THREE.Mesh(new THREE.SphereGeometry(shoulderRadius, 16, 14), topMat);
+  armLPivot.add(shoulderL);
 
   const armLUpper = createSmoothCapsuleMesh(
     isMasculine ? 0.052 : 0.044,
     isShortSleeve ? 0.13 : 0.25,
     topMat
   );
-  armLUpper.position.set(0, isShortSleeve ? -0.06 : -0.115, 0);
+  armLUpper.position.set(0, isShortSleeve ? -0.05 : -0.105, 0);
   armLPivot.add(armLUpper);
 
   if (isShortSleeve) {
     const armLLower = createSmoothCapsuleMesh(isMasculine ? 0.045 : 0.039, 0.14, skinMat);
-    armLLower.position.set(0, -0.175, 0);
+    armLLower.position.set(0, -0.165, 0);
     armLPivot.add(armLLower);
   }
 
   const handL = new THREE.Mesh(new THREE.SphereGeometry(isMasculine ? 0.046 : 0.040, 16, 14), skinMat);
-  handL.position.set(0, -0.25, 0);
+  handL.position.set(0, -0.24, 0);
   armLPivot.add(handL);
   group.add(armLPivot);
 
-  // 4. Right Arm Pivot Group (smooth capsule with skirt/hip clearance)
+  // 4. Right Arm Pivot Group (shoulder ball + smooth capsule)
   const armRPivot = new THREE.Group();
   armRPivot.name = 'char_arm_r';
   armRPivot.position.set(armSpan, armY, 0.02);
   armRPivot.rotation.z = armClearance;
+
+  const shoulderR = new THREE.Mesh(new THREE.SphereGeometry(shoulderRadius, 16, 14), topMat);
+  armRPivot.add(shoulderR);
+
   const armRUpper = createSmoothCapsuleMesh(
     isMasculine ? 0.052 : 0.044,
     isShortSleeve ? 0.13 : 0.25,
     topMat
   );
-  armRUpper.position.set(0, isShortSleeve ? -0.06 : -0.115, 0);
+  armRUpper.position.set(0, isShortSleeve ? -0.05 : -0.105, 0);
   armRPivot.add(armRUpper);
 
   if (isShortSleeve) {
     const armRLower = createSmoothCapsuleMesh(isMasculine ? 0.045 : 0.039, 0.14, skinMat);
-    armRLower.position.set(0, -0.175, 0);
+    armRLower.position.set(0, -0.165, 0);
     armRPivot.add(armRLower);
   }
 
   const handR = new THREE.Mesh(new THREE.SphereGeometry(isMasculine ? 0.046 : 0.040, 16, 14), skinMat);
-  handR.position.set(0, -0.25, 0);
+  handR.position.set(0, -0.24, 0);
   armRPivot.add(handR);
   group.add(armRPivot);
 

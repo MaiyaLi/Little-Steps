@@ -55,6 +55,7 @@ import {
   getItemSpan,
   getItemWorldCenter,
   getGroundHeightAt,
+  getStandableSurfaceHeight,
   findSafeStandingPosition,
   findNearestSafePosition,
   calculateCameraClearance,
@@ -385,6 +386,17 @@ export function ThreeScene({
       ? new THREE.Vector3(0, 0, 1.2)
       : new THREE.Vector3(0, 0, 1.8)
   );
+  const playerYRef = useRef<number>(0);
+  const playerVelYRef = useRef<number>(0);
+  const isGroundedRef = useRef<boolean>(true);
+
+  const triggerJump = useCallback(() => {
+    if (seatedState.current.isSeated) return;
+    if (isGroundedRef.current) {
+      playerVelYRef.current = 4.8;
+      isGroundedRef.current = false;
+    }
+  }, []);
 
   // Spherical camera controller with smooth exponential damping targets
   const cameraState = useRef({
@@ -770,9 +782,13 @@ export function ThreeScene({
         }
       }
 
-      if (e.code === 'Space' && seatedState.current.isSeated) {
+      if (e.code === 'Space') {
         e.preventDefault();
-        handleStandUp();
+        if (seatedState.current.isSeated) {
+          handleStandUp();
+        } else if (!activePlacementItem) {
+          triggerJump();
+        }
         return;
       }
 
@@ -1396,31 +1412,25 @@ export function ThreeScene({
             const nextX = playerPos.current.x + worldX * walkSpeed * delta;
             const nextZ = playerPos.current.z + worldZ * walkSpeed * delta;
 
-            if (loc === 'town') {
-              const resolved = resolveMovement(
-                playerPos.current.x,
-                playerPos.current.z,
-                nextX,
-                nextZ,
-                0.28,
-                townObstaclesRef.current,
-                TOWN_BOUNDS
-              );
-              playerPos.current.x = resolved.x;
-              playerPos.current.z = resolved.z;
-            } else {
-              const resolved = resolveMovement(
-                playerPos.current.x,
-                playerPos.current.z,
-                nextX,
-                nextZ,
-                0.28,
-                interiorObstaclesRef.current,
-                INTERIOR_BOUNDS
-              );
-              playerPos.current.x = resolved.x;
-              playerPos.current.z = resolved.z;
-            }
+            const baseGroundY =
+              loc === 'town' ? getGroundHeightAt(playerPos.current.x, playerPos.current.z) : 0;
+            const playerRelY = Math.max(0, playerYRef.current - baseGroundY);
+            const activeObstacles =
+              loc === 'town' ? townObstaclesRef.current : interiorObstaclesRef.current;
+            const activeBounds = loc === 'town' ? TOWN_BOUNDS : INTERIOR_BOUNDS;
+
+            const resolved = resolveMovement(
+              playerPos.current.x,
+              playerPos.current.z,
+              nextX,
+              nextZ,
+              0.28,
+              activeObstacles,
+              activeBounds,
+              playerRelY
+            );
+            playerPos.current.x = resolved.x;
+            playerPos.current.z = resolved.z;
 
             const targetAngle = Math.atan2(worldX, worldZ);
             let angleDiff = targetAngle - playerAngle.current;
@@ -1436,11 +1446,30 @@ export function ThreeScene({
             if (pLegR) pLegR.rotation.x = Math.sin(wt) * 0.55;
             if (pHead) pHead.rotation.y = THREE.MathUtils.lerp(pHead.rotation.y, 0, delta * 4);
 
-            const playerGroundY =
+            const postMoveBaseY =
               loc === 'town' ? getGroundHeightAt(playerPos.current.x, playerPos.current.z) : 0;
+            const postMoveRelY = Math.max(0, playerYRef.current - postMoveBaseY);
+            const supportY = getStandableSurfaceHeight(
+              playerPos.current.x,
+              playerPos.current.z,
+              postMoveRelY,
+              postMoveBaseY,
+              activeObstacles
+            );
+            playerVelYRef.current -= 13.5 * delta;
+            playerYRef.current += playerVelYRef.current * delta;
+            if (playerYRef.current <= supportY) {
+              playerYRef.current = supportY;
+              playerVelYRef.current = 0;
+              isGroundedRef.current = true;
+            } else {
+              isGroundedRef.current = false;
+            }
+
+            const walkBob = isGroundedRef.current ? Math.abs(Math.sin(wt)) * 0.038 : 0;
             activePlayerMesh.position.set(
               playerPos.current.x,
-              playerGroundY + Math.abs(Math.sin(wt)) * 0.038,
+              playerYRef.current + walkBob,
               playerPos.current.z
             );
             activePlayerMesh.rotation.y = playerAngle.current;
@@ -1452,11 +1481,32 @@ export function ThreeScene({
             if (pLegR) pLegR.rotation.x = THREE.MathUtils.lerp(pLegR.rotation.x, 0, delta * 6);
             if (pHead) pHead.rotation.y = Math.sin(elapsed * 1.5) * 0.12;
 
-            const playerGroundY =
+            const baseGroundY =
               loc === 'town' ? getGroundHeightAt(playerPos.current.x, playerPos.current.z) : 0;
+            const playerRelY = Math.max(0, playerYRef.current - baseGroundY);
+            const activeObstacles =
+              loc === 'town' ? townObstaclesRef.current : interiorObstaclesRef.current;
+            const supportY = getStandableSurfaceHeight(
+              playerPos.current.x,
+              playerPos.current.z,
+              playerRelY,
+              baseGroundY,
+              activeObstacles
+            );
+            playerVelYRef.current -= 13.5 * delta;
+            playerYRef.current += playerVelYRef.current * delta;
+            if (playerYRef.current <= supportY) {
+              playerYRef.current = supportY;
+              playerVelYRef.current = 0;
+              isGroundedRef.current = true;
+            } else {
+              isGroundedRef.current = false;
+            }
+
+            const idleBreath = isGroundedRef.current ? Math.sin(elapsed * 2.5) * 0.01 : 0;
             activePlayerMesh.position.set(
               playerPos.current.x,
-              playerGroundY + Math.sin(elapsed * 2.5) * 0.01,
+              playerYRef.current + idleBreath,
               playerPos.current.z
             );
             activePlayerMesh.rotation.y = playerAngle.current;
@@ -1466,9 +1516,7 @@ export function ThreeScene({
 
       // Smooth Camera Follow / Aerial Damping
       if (isExplore) {
-        const playerGroundY =
-          loc === 'town' ? getGroundHeightAt(playerPos.current.x, playerPos.current.z) : 0;
-        const targetY = loc === 'town' ? 0.7 + playerGroundY : 0.6;
+        const targetY = (loc === 'town' ? 0.7 : 0.6) + playerYRef.current;
         cameraState.current.target.x = THREE.MathUtils.lerp(
           cameraState.current.target.x,
           playerPos.current.x,
@@ -3659,11 +3707,25 @@ export function ThreeScene({
         </div>
       )}
 
+      {/* Mobile Touch Jump Button */}
+      {activeMode === 'explore' && !activePlacementItem && (
+        <button
+          type="button"
+          onPointerDown={(e) => {
+            e.stopPropagation();
+            triggerJump();
+          }}
+          className="md:hidden absolute bottom-6 right-4 z-20 px-4 py-3 rounded-2xl bg-[#FFFDF7]/90 active:bg-[#DDF0E3] border-2 border-[#5E8C61] text-[#285E3B] font-display text-xs font-bold shadow-md select-none touch-none active:scale-95 transition-transform"
+        >
+          Jump ↑
+        </button>
+      )}
+
       {/* Walk mode desktop control hints */}
       {activeMode === 'explore' && !activePlacementItem && (
         <div className="hidden md:flex absolute bottom-3 left-3 z-10 bg-[#FFFDF7]/95 border border-[#8A7156]/50 px-2.5 py-1 rounded-xl text-[10px] font-pixel text-[#5C4B3A] items-center gap-2 shadow-xs">
           <Footprints className="w-3.5 h-3.5 text-[#5E8C61]" />
-          <span>WASD / Arrows to Walk · E to Interact & Sit · Drag to Orbit View</span>
+          <span>WASD / Arrows to Walk · Space to Jump · E to Interact &amp; Sit · Drag to Orbit View</span>
         </div>
       )}
     </div>
