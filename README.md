@@ -2,9 +2,13 @@
 
 # Little Steps — Cozy Town Builder & Café
 
-A relaxing, zero-pressure 3D town-building and café life simulation built with **Three.js**, **React 19**, **Capacitor**, and **Offline PWA** support.
+A relaxing, zero-pressure 3D town-building and café life simulation. **No setup required — download and play offline anytime.**
 
-[![Download Android APK](https://img.shields.io/badge/Download-Android%20APK%20(v1.0.0)-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/MaiyaLi/Little-Steps/releases/download/v1.0.0/little-steps.apk)
+<a href="https://github.com/MaiyaLi/Little-Steps/releases/download/v1.0.0/little-steps.apk">
+  <img src="https://img.shields.io/badge/⬇_Download_Little_Steps_APK-One--Click_Install_(6.0_MB)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Download Little Steps APK" />
+</a>
+
+<br /><br />
 
 <img src="docs/screenshots/little-steps-preview.png" alt="Little Steps Cozy Town 3D Preview" width="820" />
 
@@ -14,7 +18,7 @@ A relaxing, zero-pressure 3D town-building and café life simulation built with 
 
 ## Overview
 
-**Little Steps** is a cozy, zero-pressure 3D town & café companion game designed for whenever you want a calm break—no streak penalties, no timers pressuring you to open the app. Complete small real-life tasks at your own pace to earn Gold, unlock decorations, run your neighborhood café, care for your pet, and explore your village in 3D.
+**Little Steps** is a cozy, zero-pressure 3D town & café companion game designed for whenever you want a calm break—no streak penalties, no timers pressuring you to open the app. Complete small real-life tasks at your own pace to earn Gold, unlock decorations, run your neighborhood café, care for your pet, and explore your village in 3D—**100% offline-ready** right after installing.
 
 ---
 
@@ -53,53 +57,21 @@ Switch your town's landscape anytime in **Settings → Town Map & Scenery** with
 - **Town Quests & Milestones**: Complete friendly NPC quests and unlock permanent town achievements.
 - **Offline Daily Word**: Play a cozy 5-letter word puzzle every day, powered by a bundled **6,538-word** offline dictionary.
 
-### 8. 100% Offline-Ready & Cross-Platform
-- Works completely offline via local persistence (`localStorage`), bundled fonts (`@fontsource`), and Workbox PWA precaching (`vite-plugin-pwa`), plus native **Android APK** and **iOS Capacitor** support.
-
 ---
 
-## Download & Install
-
-- **Android**: Download [`little-steps.apk`](https://github.com/MaiyaLi/Little-Steps/releases/download/v1.0.0/little-steps.apk) from the [v1.0.0 Release](https://github.com/MaiyaLi/Little-Steps/releases/tag/v1.0.0).
-- **Web / PWA**: Build and serve `dist/` — works offline after first load via the generated service worker (`dist/sw.js`).
-- **iOS**: Open the [`ios/`](ios) Capacitor project in Xcode after running `npm run build && npx cap sync ios`.
-
----
-
-## Tech Stack
+<details>
+<summary>For Developers: Tech Stack & Building from Source</summary>
 
 - **Frontend**: React 19, TypeScript, Tailwind CSS v4, Motion, Lucide Icons
-- **3D Engine**: Three.js (procedural towns, chibi avatars, smooth camera damping, collision & standable-surface system)
-- **Offline & Mobile**: Vite + `vite-plugin-pwa` (Workbox), `@capacitor/core`, `@capacitor/android`, `@capacitor/ios`
-
----
-
-## Local Development
-
-**Prerequisites:** Node.js 20+
+- **3D Engine**: Three.js
+- **Offline & Mobile**: Vite + `vite-plugin-pwa` (Workbox), Capacitor 9 (`android/`, `ios/`)
 
 ```bash
-# 1. Install dependencies
 npm install
-
-# 2. Start the local dev server (http://localhost:3000)
-npm run dev
-
-# 3. Type-check and run unit tests
-npm run lint
-npm test
-
-# 4. Build production web + PWA bundle
-npm run build
+npm run dev      # Local dev server (http://localhost:3000)
+npm run lint     # Type-check
+npm test         # Unit tests
+npm run build    # Production web + offline PWA bundle
 ```
 
-### Building the Android APK
-
-```bash
-npm run build
-npx cap sync android
-cd android
-./gradlew assembleDebug
-```
-
-The generated APK is output to `android/app/build/outputs/apk/debug/app-debug.apk`.
+</details>
